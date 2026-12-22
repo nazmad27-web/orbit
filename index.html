@@ -145,32 +145,49 @@ const ICONS={Wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M
 const item=(t,a)=>`<button ${a}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg>${t}</button>`;
 $('#nav').innerHTML=['Wallet','Market','Activity','Settings'].map(t=>item(t,`data-tab="${t}"`)).join('')+'<hr>'+item('Reload','data-reload');
 const menu=on=>{$('#app').classList.toggle('menu',on);$('#burger').setAttribute('aria-expanded',on)};
-function draw(){if(!S)return;const m=$('#main'),y=m.scrollTop;
+// Change only what differs on screen, so prices can tick every second without interrupting a scroll or a tap.
+function kids(a,b){const A=[...a.childNodes],B=[...b.childNodes];B.forEach((n,k)=>{const o=A[k];if(!o)a.append(n);else if(o.nodeName!=n.nodeName)o.replaceWith(n);else if(n.nodeType!=1){if(o.data!=n.data)o.data=n.data}
+ else{const chart=o.matches('svg.chart')&&n.matches('svg.chart');for(const{name,value}of n.attributes)if(o.getAttribute(name)!=value&&!(chart&&name=='class'))o.setAttribute(name,value);for(const{name}of[...o.attributes])if(!n.hasAttribute(name))o.removeAttribute(name);kids(o,n)}});A.slice(B.length).forEach(n=>n.remove())}
+function paint(el,html){const t=document.createElement('template');t.innerHTML=html;kids(el,t.content)}
+function draw(){if(!S)return;const m=$('#main');
  for(const b of document.querySelectorAll('#nav [data-tab]')){const on=b.dataset.tab==tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
- const pl=total()-S.start,w=tab=='Wallet';$('#title').innerHTML=w?`<span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span>`:`<h1>${tab}</h1>`;$('#side').innerHTML=w?`Profit <b class="${cls(pl)}">${usd(pl)}</b>`:'';
+ const pl=total()-S.start,w=tab=='Wallet';paint($('#title'),w?`<span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span>`:`<h1>${tab}</h1>`);paint($('#side'),w?`Profit <b class="${cls(pl)}">${usd(pl)}</b>`:'');
  if(tab=='Wallet'){const a=folio(range),d=a[59]-a[0],own=IDS.filter(i=>S.h[i]*S.p[i]>=.01),ok=own.every(i=>ready(i,range));
-  m.innerHTML=`<div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${online?'':`<div class="dim" id="stale">Not live. ${status()}</div>`}${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2>${S.cash<.01?'':`<div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>`}${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
- if(tab=='Market')m.innerHTML=`<p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`;
- if(tab=='Activity')m.innerHTML=`${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`;
- if(tab=='Settings')m.innerHTML=`<div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`;
- m.scrollTop=y;count()}
-const status=()=>{if(!L.at)return'Made-up prices. Live prices could not be loaded here.';const t=new Date(L.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});return online?`Live prices from Coinbase, updated ${t}`:`Last real prices from ${t}`};
+  paint(m,`<div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${online?'':`<div class="dim" id="stale">Not live. ${status()}</div>`}${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2>${S.cash<.01?'':`<div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>`}${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`)}
+ if(tab=='Market')paint(m,`<p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`);
+ if(tab=='Activity')paint(m,`${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`);
+ if(tab=='Settings')paint(m,`<div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`);
+ count()}
+const status=()=>{if(!L.at)return'Made-up prices. Live prices could not be loaded here.';const t=new Date(L.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});return online?`Live prices from Coinbase, updated ${new Date(L.at).toLocaleTimeString()}`:`Last real prices from ${t}`};
 const keep=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
 async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const q=await fetch(u,{signal:c.signal,cache:'no-store'});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(t)}}
 let pulling=false;
-// Redraw with the newest prices, including an open coin page, without losing keyboard focus.
-function keepFocus(el,fn){const a=document.activeElement,k=el.contains(a)&&a.outerHTML.match(/data-[a-z]+="[^"]*"/)?.[0];fn();if(k)el.querySelector(`[${k}]`)?.focus({preventScroll:true})}
-function show(){if(!S||pulling)return;keepFocus($('#main'),draw);const b=$('#body'),i=b.dataset.coin;if(i&&$('#sheet').classList.contains('open'))keepFocus(b,()=>{b.innerHTML=coinPage(i)});avail()}
+// Redraw with the newest prices, including an open coin page.
+function show(){if(!S||pulling)return;draw();const b=$('#body'),i=b.dataset.coin;if(i&&$('#sheet').classList.contains('open'))paint(b,coinPage(i));avail()}
 function useLive(){if(!S||!L.at)return;const was=total();for(const i of IDS)if(L.p[i])S.p[i]=L.p[i];
  if(!S.live){S.start+=total()-was;S.live=true} // moving from made-up to real prices is not profit
  save()}
 let busy=false;
 // Use every coin the source has. L.miss lists any it left out, so the app can say those are not updating.
 const prices=f=>{const n={};for(const i of IDS){let v;try{v=f(i)}catch(e){}if(v>0&&isFinite(v))n[i]=v}if(Object.keys(n).length<IDS.length/2)throw Error('bad prices');return n};
+// Live trades from Coinbase, shown once a second. Streams only coins on screen to save data; spot() below covers the rest and is the backup.
+let ws=null,got={},subs=new Set(),heard=0,tries=0,fresh1=false;const bad=new Set();
+const streaming=()=>ws?.readyState==1&&Date.now()-heard<6000&&Object.keys(got).length>0;
+function want(){const f=$('#f');return new Set([...needed(),...(f&&$('#sheet').classList.contains('open')?[f.from?.value,f.to?.value]:[])].filter(i=>C[i]&&!bad.has(i)))}
+const say=(type,ids)=>ids.length&&ws.send(JSON.stringify({type,product_ids:ids.map(i=>i+'-USD'),channels:['ticker']}));
+function sync(){if(ws?.readyState!=1)return;const w=want(),on=[...w].filter(i=>!subs.has(i)),off=[...subs].filter(i=>!w.has(i));say('unsubscribe',off);say('subscribe',on);off.forEach(i=>delete got[i]);subs=w}
+function connect(){clearTimeout(connect.t);if(ws||document.hidden)return;let w;try{w=ws=new WebSocket('wss://ws-feed.exchange.coinbase.com')}catch(e){return}heard=Date.now();
+ w.onopen=()=>{if(w!=ws)return;subs=new Set();w.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['heartbeat']}));sync()};
+ w.onmessage=e=>{if(w!=ws)return;let q;try{q=JSON.parse(e.data)}catch(x){return}heard=Date.now();
+  if(q.type=='ticker'){const i=q.product_id.slice(0,-4),v=Number(q.price);tries=0;if(C[i]&&subs.has(i)&&v>0&&isFinite(v)){L.p[i]=v;got[i]=1;fresh1=true}}
+  else if(q.type=='error'){const x=IDS.filter(i=>new RegExp('\\b'+i+'-USD\\b').test(q.reason||''));x.forEach(i=>bad.add(i));if(x.length)subs=new Set();else hang()}}; // one delisted coin must not stop the others
+ w.onclose=w.onerror=()=>{if(w==ws)hang()}}
+function hang(){const w=ws;ws=null;got={};subs=new Set();if(w)try{w.close()}catch(e){}clearTimeout(connect.t);if(!document.hidden)connect.t=setTimeout(connect,Math.min(30000,2000*2**tries++))}
+setInterval(()=>{if(document.hidden||!S)return;if(ws&&Date.now()-heard>10000)hang();sync();if(!L.at||!streaming())return;L.at=Date.now();const was=online;online=true;L.miss=L.miss?.filter(i=>!got[i]);if(fresh1||!was){fresh1=false;useLive()}show()},1000);
 async function spot(){if(busy||document.hidden)return;busy=true;const first=!L.at;
  try{let n;try{const q=(await get('https://api.coinbase.com/v2/exchange-rates?currency=USD')).data.rates;n=prices(i=>1/Number(q[i]))}
   catch(e){const q=await get('https://api.exchange.coinbase.com/products/stats');n=prices(i=>Number(q[i+'-USD'].stats_24hour.last))}
-  L.miss=IDS.filter(i=>!n[i]);L.p={...L.p,...n};L.at=Date.now();online=true;keep();useLive()}catch(e){online=false;clearTimeout(spot.t);spot.t=setTimeout(spot,3000)}
+  L.miss=IDS.filter(i=>!n[i]);for(const i in got)if(streaming())delete n[i];L.p={...L.p,...n};L.at=Date.now();online=true;keep();useLive()}catch(e){online=streaming();clearTimeout(spot.t);spot.t=setTimeout(spot,3000)}
  busy=false;show();if(online&&first)charts(range)}
 // Charts load for the coins you own first, then for the rest while Market or a coin page needs them. Three at a time keeps under Coinbase's limit.
 let loading='',more=0,shown=0;
@@ -187,7 +204,7 @@ let last=0,raf=0;
 function count(){const el=$('#bal');if(!el)return;const to=total(),from=last,t0=performance.now();last=to;cancelAnimationFrame(raf);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches||from==to)return;
  const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=usd(from+(to-from)*(1-(1-k)**3));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
-function enter(chartOnly){const m=$('#main');draw();m.querySelector('.chart')?.classList.add('draw');if(chartOnly)return;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(enter.t);enter.t=setTimeout(()=>m.classList.remove('in'),650)}
+function enter(chartOnly){const m=$('#main');draw();const c=m.querySelector('.chart');if(c){c.classList.remove('draw');void c.getBoundingClientRect();c.classList.add('draw')}if(chartOnly)return;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(enter.t);enter.t=setTimeout(()=>m.classList.remove('in'),650)}
 const buzz=k=>{try{webkit.messageHandlers.haptic.postMessage(k)}catch(e){navigator.vibrate&&navigator.vibrate(k=='success'?20:8)}};
 const open=h=>{$('#body').innerHTML=h;$('#body').dataset.coin='';$('#sheet').classList.add('open')},close=()=>{$('#sheet').classList.remove('open');$('#body').dataset.coin=''};
 const log=(t,i,a)=>{S.tx.unshift({t,i,a,d:Date.now()});S.tx.length=Math.min(S.tx.length,100);save();draw();charts(range)};
@@ -242,8 +259,8 @@ m.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clie
 const end=ok=>{pulling=false;if(y0===null)return;y0=null;if(ok&&y>=TRIP){buzz('tap');refresh()}else if(y)slide(0,true);y=0};m.addEventListener('touchend',()=>end(true));m.addEventListener('touchcancel',()=>end(false))}
 setInterval(()=>{if(!S||document.hidden||L.at)return;IDS.forEach(i=>{const b=C[i][1];S.p[i]=Math.max(b*.2,S.p[i]*(1+(Math.random()-.5)*C[i][3]*.12+(b-S.p[i])/b*.002))});save();show()},2500);
 setInterval(spot,15000);setInterval(()=>{if(online&&!document.hidden)charts(range)},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)spot()});
-useLive();const first=spot();charts(range);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hang();keep()}else{spot();connect()}});
+useLive();const first=spot();connect();charts(range);
 if(S&&S.in&&S.name){$('#gate').classList.add('off');draw()}else{gate();draw()}
 // Loading screen: at least 1.8s so the animation reads, at most 3.5s if prices are slow.
 Promise.all([Promise.race([first,wait(3500)]),wait(1800)]).then(()=>{last=0;if(S)enter();$('#load').classList.add('off')});
