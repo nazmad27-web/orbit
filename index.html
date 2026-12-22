@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orbit Sim"><meta name="theme-color" content="#190911">
+<title>Orbit Simulator</title>
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="claude:search" content="A play-money crypto wallet simulator. Choose a starting balance, then practice buying, swapping, sending and receiving coins at live market prices where available, or made-up ones. Deep red phone-style app with charts and an activity history. Also known as a paper trading app or practice wallet.">
+<style>
+:root{--bg:#190911;--card:#331420;--line:#4c2230;--ink:#fff4ec;--dim:#d3a9b0;--coral:#ff4b4e;--peach:#ff9d7a;--up:#6fe0b4;--down:#ffbe6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0408;color:var(--ink);font:16px/1.4 ui-rounded,-apple-system,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+#app{max-width:440px;height:100dvh;margin:auto;position:relative;overflow:hidden;overflow:clip;background:radial-gradient(120% 45% at 85% 0,#7d1c2e 0,transparent 70%),var(--bg);display:flex;flex-direction:column}
+.sim{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;background:var(--peach);color:#2b1420;z-index:9;pointer-events:none;white-space:nowrap}
+main{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 50px) 20px 28px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+main.in>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) backwards}main.in>:nth-child(n+4){animation-delay:.05s}main.in>:nth-child(n+7){animation-delay:.1s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.draw polyline{stroke-dasharray:1;animation:trace .8s ease-out}.draw polygon{animation:fade .9s}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes fade{from{opacity:0}}
+button{transition:transform .18s,background .2s,color .2s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1{font-size:26px;margin:0 0 16px}h2{font-size:18px;margin:26px 0 10px}
+.dim{color:var(--dim);font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
+.bal{font-size:clamp(34px,11.5vw,48px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.15}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{display:flex;gap:9px;align-items:center;font-weight:800;font-size:19px}
+svg.chart{width:calc(100% + 40px);margin:14px -20px 6px;height:150px;display:block}
+.logo{min-width:0}.who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logo svg,.top>.dim{flex:none}.top{gap:12px}
+.seg{display:flex;gap:6px}.seg button{flex:1;text-align:center;min-height:44px;border-radius:14px;color:var(--dim);font-weight:700}
+.seg .on{background:var(--card);color:var(--ink)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.acts button{background:linear-gradient(160deg,#54202f,var(--card));border-radius:18px;padding:13px 0;text-align:center;font-weight:700;font-size:14px}
+.acts b{display:block;font-size:21px;line-height:1.2;color:var(--coral)}
+.row{display:flex;width:100%;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row>span:nth-child(2){flex:1;min-width:0}.row .r{text-align:right;font-variant-numeric:tabular-nums}.row small{display:block;color:var(--dim);font-size:14px}
+.row small.up{color:var(--up)}.row small.down{color:var(--down)}
+.ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#190911;flex:none}
+nav{flex:none;display:flex;border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);background:#220d16}
+nav button{flex:1;min-height:46px;text-align:center;color:var(--dim);font-weight:700;font-size:15px;border-radius:14px}nav .on{color:var(--coral)}
+.btn{display:block;width:100%;min-height:52px;border-radius:18px;background:linear-gradient(180deg,#ff6a5f,var(--coral));color:#1f0508;text-align:center;font-weight:800;margin-top:16px}
+.btn.alt{background:var(--card);color:var(--ink)}.btn:active,.acts button:active{transform:scale(.97)}
+label{display:block;margin:14px 0 6px;color:var(--dim);font-size:14px}
+input,select{width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line);background:#220d16;padding:0 14px;font-size:18px}
+#sheet{position:absolute;inset:0;overflow:hidden;overflow:clip;background:#0d0408c4;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:.25s;z-index:5}
+#sheet.open{opacity:1;visibility:visible}
+#body{width:100%;max-height:85%;overflow:auto;background:#290f1a;border-radius:28px 28px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(100%);transition:transform .42s cubic-bezier(.2,.9,.25,1)}
+#body::before{content:"";display:block;width:38px;height:5px;border-radius:9px;background:#74404d;margin:-10px auto 16px}
+#sheet.open #body{transform:none}.err{color:var(--down);min-height:22px;margin-top:8px;font-size:14px}
+.done{text-align:center;padding:16px 0}.tick{width:78px;height:78px;border-radius:28px;background:var(--up);color:#190911;font-size:40px;display:grid;place-items:center;margin:0 auto 14px;animation:pop .4s}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.12)}}
+#gate{position:absolute;inset:0;z-index:7;background:radial-gradient(90% 50% at 50% 25%,#8a1f33,transparent),var(--bg);display:flex;flex-direction:column;justify-content:center;padding:70px 26px 30px;transition:.4s}
+#gate.off{opacity:0;transform:scale(1.08);visibility:hidden}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><div id="app">
+<div class="sim">Simulated</div>
+<main id="main"></main><nav id="nav"></nav>
+<div id="sheet"><div id="body" role="dialog" aria-modal="true"></div></div><div id="gate"></div></div>
+<script>
+const $=s=>document.querySelector(s),KEY='orbit-sim-1';
+const C={BTC:['Bitcoin',90000,'#ffc46b',.02],ETH:['Ethereum',3000,'#a9b8ff',.03],SOL:['Solana',140,'#8be8d0',.04],XRP:['XRP',2,'#b9d4e8',.04],ADA:['Cardano',.45,'#8fc0ff',.045],DOGE:['Dogecoin',.15,'#f0dc8c',.055]};
+const IDS=Object.keys(C),PALS=['Mara (sim)','Theo (sim)','Pip (sim)'],R={'1D':.35,'1W':1,'1M':1.8,'1Y':4};
+const fresh=n=>({start:n,cash:n,h:{},cost:{},tx:[],live:!!L.at,p:Object.fromEntries(IDS.map(i=>[i,L.p[i]||C[i][1]])),seed:Date.now()%1e6});
+// Live prices: Coinbase public market data, no key. L keeps the last real prices and charts.
+const LK='orbit-live-1',SPAN={'1D':[86400,900,3e5],'1W':[604800,3600,18e5],'1M':[2592000,21600,72e5],'1Y':[31536000,86400,432e5]};
+let L={at:0,p:{},c:{}},online=false,S=null,tab='Wallet',range='1D';
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+try{L=JSON.parse(localStorage.getItem(LK))||L}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:Math.abs(n)<1&&n?4:2});
+const qty=n=>n.toLocaleString('en-US',{maximumFractionDigits:6});
+const pct=n=>n===null?'No chart data yet':`${n>=0?'▲':'▼'} ${Math.abs(n).toFixed(2)}%`,cls=n=>n===null?'dim':n>=0?'up':'down';
+const total=()=>S.cash+IDS.reduce((a,i)=>a+(S.h[i]||0)*S.p[i],0);
+const cache={};
+function shape(id,r){const k=id+r;if(cache[k])return cache[k];let x=S.seed+IDS.indexOf(id)*977+r.charCodeAt(1)*31+ +r[0]*7;
+ const rnd=()=>{x=(x*16807+11)%2147483647;return x/2147483647};rnd();rnd();
+ const a=[1];for(let i=0;i<59;i++)a.unshift(Math.max(.1,a[0]*(1+(rnd()-.52)*C[id][3]*R[r])));return cache[k]=a}
+const ready=(id,r)=>!L.at||!!L.c[id+r];
+const series=(id,r)=>L.at?(L.c[id+r]?[...L.c[id+r].v.slice(0,59),S.p[id]]:Array(60).fill(S.p[id])):shape(id,r).map((m,i)=>i==59?S.p[id]:m*C[id][1]);
+const chg=(id,r)=>{if(!ready(id,r))return null;const s=series(id,r);return(s[59]/s[0]-1)*100};
+const folio=r=>{const a=Array(60).fill(S.cash);IDS.forEach(i=>{if(S.h[i])series(i,r).forEach((v,k)=>a[k]+=v*S.h[i])});return a};
+function chart(a){const lo=Math.min(...a),d=Math.max(...a)-lo,p=a.map((v,i)=>`${(i/59*400).toFixed(1)},${(d?135-(v-lo)/d*115:80).toFixed(1)}`).join(' ');
+ return`<svg class="chart" viewBox="0 0 400 150" preserveAspectRatio="none" role="img" aria-label="Value over ${range}"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ff4b4e" stop-opacity=".4"/><stop offset="1" stop-color="#ff4b4e" stop-opacity="0"/></linearGradient></defs><polygon points="0,150 ${p} 400,150" fill="url(#g)"/><polyline points="${p}" fill="none" stroke="#ff4b4e" stroke-width="3" pathLength="1" stroke-linejoin="round"/></svg>`}
+const seg=()=>`<div class="seg">${Object.keys(R).map(r=>`<button data-range="${r}" class="${r==range?'on':''}">${r}</button>`).join('')}</div>`;
+const icon=i=>`<span class="ic" style="background:${C[i]?C[i][2]:'#ff9d7a'}">${C[i]?i[0]:'$'}</span>`;
+const mark='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="13" cy="17" r="9" fill="#ff4b4e"/><circle cx="24" cy="6" r="4" fill="#ff9d7a"/></svg>';
+const coinRow=(i,own)=>{const c=chg(i,range);return`<button class="row" data-coin="${i}">${icon(i)}<span><b>${C[i][0]}</b><small>${own?qty(S.h[i]||0)+' '+i:i}</small></span><span class="r"><b>${usd(own?(S.h[i]||0)*S.p[i]:S.p[i])}</b><small class="${cls(c)}">${pct(c)}</small></span></button>`};
+const txRow=t=>`<div class="row">${icon(t.i)}<span><b>${t.t}</b><small>${new Date(t.d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</small></span><span class="r"><b>${t.a}</b></span></div>`;
+function draw(){if(!S)return;const m=$('#main'),y=m.scrollTop;
+ $('#nav').innerHTML=['Wallet','Market','Activity','Settings'].map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${t}</button>`).join('');
+ if(tab=='Wallet'){const a=folio(range),d=a[59]-a[0],own=IDS.filter(i=>S.h[i]>1e-9),ok=own.every(i=>ready(i,range)),pl=total()-S.start;
+  m.innerHTML=`<div class="top"><span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span><span class="dim">Profit <b class="${cls(pl)}">${usd(pl)}</b></span></div><div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2><div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
+ if(tab=='Market')m.innerHTML=`<h1>Market</h1><p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`;
+ if(tab=='Activity')m.innerHTML=`<h1>Activity</h1>${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`;
+ if(tab=='Settings')m.innerHTML=`<h1>Settings</h1><div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`;
+ m.scrollTop=y;count()}
+const status=()=>{if(!L.at)return'Made-up prices. Live prices could not be loaded here.';const t=new Date(L.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});return online?`Live prices from Coinbase, updated ${t}`:`Offline. Last real prices from ${t}`};
+const keep=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
+async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const q=await fetch(u,{signal:c.signal,cache:'no-store'});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(t)}}
+const idle=()=>!$('#sheet').classList.contains('open')&&!document.activeElement?.closest('#main');
+function useLive(){if(!S||!L.at)return;const was=total();for(const i of IDS)if(L.p[i])S.p[i]=L.p[i];
+ if(!S.live){S.start+=total()-was;S.live=true} // moving from made-up to real prices is not profit
+ save()}
+let busy=false;
+async function spot(){if(busy||document.hidden)return;busy=true;const first=!L.at;
+ try{const q=(await get('https://api.coinbase.com/v2/exchange-rates?currency=USD')).data.rates,n={};
+  for(const i of IDS){const v=1/Number(q[i]);if(!(v>0&&isFinite(v)))throw Error('bad price');n[i]=v}
+  L.p=n;L.at=Date.now();online=true;keep();useLive()}catch(e){online=false}
+ busy=false;if(S&&idle())draw();if(online&&first)charts(range)}
+const loading={};
+async function charts(r){if(!L.at||loading[r])return;loading[r]=true;const[span,gap,ttl]=SPAN[r];
+ for(const i of IDS){const k=i+r;if(L.c[k]&&Date.now()-L.c[k].t<ttl)continue;
+  try{const now=Math.floor(Date.now()/1000),from=now-span,rows=[];
+   for(let a=from;a<now;a+=gap*290){const b=Math.min(now,a+gap*290);rows.push(...await get(`https://api.exchange.coinbase.com/products/${i}-USD/candles?granularity=${gap}&start=${new Date(a*1e3).toISOString()}&end=${new Date(b*1e3).toISOString()}`));await new Promise(f=>setTimeout(f,130))}
+   const q=rows.filter(x=>x[0]>=from-gap&&x[4]>0).sort((a,b)=>a[0]-b[0]);if(q.length<10)throw Error('no candles');
+   L.c[k]={t:Date.now(),v:Array.from({length:60},(_,n)=>q[Math.round(n/59*(q.length-1))][4])}}catch(e){}}
+ loading[r]=false;keep();if(S&&r==range&&idle())draw()}
+let last=0,raf=0;
+function count(){const el=$('#bal');if(!el)return;const to=total(),from=last,t0=performance.now();last=to;cancelAnimationFrame(raf);
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||from==to)return;
+ const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=usd(from+(to-from)*(1-(1-k)**3));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function enter(chartOnly){const m=$('#main');draw();m.querySelector('.chart')?.classList.add('draw');if(chartOnly)return;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(enter.t);enter.t=setTimeout(()=>m.classList.remove('in'),650)}
+const buzz=k=>{try{webkit.messageHandlers.haptic.postMessage(k)}catch(e){navigator.vibrate&&navigator.vibrate(k=='success'?20:8)}};
+const open=h=>{$('#body').innerHTML=h;$('#sheet').classList.add('open')},close=()=>$('#sheet').classList.remove('open');
+const log=(t,i,a)=>{S.tx.unshift({t,i,a,d:Date.now()});S.tx.length=Math.min(S.tx.length,100);save();draw()};
+const done=(t,s)=>{buzz('success');open(`<div class="done"><div class="tick">✓</div><h1>${t}</h1><p class="dim">${s}<br>Simulated. No real funds moved.</p><button class="btn" data-close>Done</button></div>`)};
+const opts=(a,s)=>a.map(i=>`<option value="${i}" ${i==s?'selected':''}>${C[i]?C[i][0]+' ('+i+')':i=='USD'?'Cash':i}</option>`).join('');
+const have=i=>i=='USD'?S.cash:S.h[i]||0,price=i=>i=='USD'?1:S.p[i];
+function add(i,n){if(i=='USD')S.cash=Math.max(0,S.cash+n);else{const v=(S.h[i]||0)+n;S.h[i]=v<1e-9?0:v}}
+function form(kind,pre){const owned=IDS.filter(i=>S.h[i]>0),from=kind=='Buy'?['USD']:kind=='Receive'?['USD',...IDS]:['USD',...owned];
+ const f0=pre&&kind!='Buy'&&from.includes(pre)?pre:from[kind=='Swap'&&owned.length?1:0];
+ open(`<h1>${kind}</h1><form id="f" data-k="${kind}">${kind=='Buy'?'<input type="hidden" name="from" value="USD">':`<label for="from">${kind=='Swap'?'From':'Asset'}</label><select id="from" name="from">${opts(from,f0)}</select>`}${kind=='Buy'||kind=='Swap'?`<label for="to">${kind=='Buy'?'Coin':'To'}</label><select id="to" name="to">${opts(kind=='Buy'?IDS:['USD',...IDS],kind=='Buy'&&pre||(f0=='BTC'?'ETH':'BTC'))}</select>`:`<label for="pal">${kind=='Send'?'To':'From'} practice contact</label><select id="pal" name="pal">${opts(PALS)}</select>`}<label for="amt">Amount in dollars</label><input id="amt" name="amt" inputmode="decimal" autocomplete="off" placeholder="0.00"><div class="dim" id="avail" style="margin-top:8px"></div>${kind=='Receive'?'':'<button type="button" class="btn alt" data-max>Use max</button>'}<div class="err" id="err" role="alert"></div><button class="btn">${kind=='Receive'?'Request':kind}</button><button type="button" class="btn alt" data-close>Cancel</button></form>`);avail()}
+const avail=()=>{const f=$('#f');if(f&&f.dataset.k!='Receive')$('#avail').textContent='Available: '+usd(have(f.from.value)*price(f.from.value))};
+function submit(f){const k=f.dataset.k,a=f.from.value,v=Number(f.amt.value.replace(/[$,\s]/g,'')),er=t=>$('#err').textContent=t;
+ if(!(v>0)||v>1e9)return er('Enter an amount above zero, up to $1 billion.');
+ let n=v/price(a);const lab=x=>x=='USD'?usd(v):qty(v/price(x))+' '+x;
+ if(k!='Receive'){if(n>have(a)*1.0001+.000001)return er('That is more than you have available.');n=Math.min(n,have(a))}
+ if(k=='Receive'){add(a,n);S.start+=v;log('From '+f.pal.value,a,'+'+lab(a));return done('Received '+lab(a),f.pal.value+' sent it.')}
+ if(k=='Send'){add(a,-n);S.start-=v;log('To '+f.pal.value,a,'−'+lab(a));return done('Sent '+lab(a),'Delivered to '+f.pal.value+'.')}
+ const b=f.to.value;if(a==b)return er('Pick two different assets.');
+ add(a,-n);add(b,v/price(b));log(a=='USD'?'Bought '+b:b=='USD'?'Sold '+a:`${a} to ${b}`,b=='USD'?a:b,'+'+lab(b));done('Trade complete','You got '+lab(b)+'.')}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let mode='Register';
+function gate(m){mode=m||(S?'Log in':'Register');const g=$('#gate'),nm=$('#nm')?.value??S?.name??'';g.classList.remove('off');
+ g.innerHTML=`${mark.replace('width="30" height="30"','width="72" height="72"')}<h1 style="margin:16px 0 6px;font-size:32px;line-height:1.15">${mode=='Log in'?'Welcome back':'Create your profile'}</h1><p class="dim" style="margin:0 0 18px">Any name works. No password or email needed, and it stays on this device.</p><div class="seg">${['Register','Log in'].map(x=>`<button data-mode="${x}" class="${x==mode?'on':''}">${x}</button>`).join('')}</div><form id="s"><label for="nm">Name</label><input id="nm" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Your name" value="${esc(nm)}">${S?`<p class="dim">Your saved balance: <b>${usd(total())}</b></p>`:mode=='Register'?'<label for="st">Starting play money</label><input id="st" inputmode="decimal" value="10,000">':'<p class="dim">No wallet saved here yet, so you will start with $10,000 in play money.</p>'}<div class="err" id="serr" role="alert"></div><button class="btn">${mode=='Log in'?'Log in':'Register'}</button></form>`}
+document.addEventListener('click',e=>{if(e.target.id=='sheet')return close();const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!b.matches('form .btn:not([type=button])'))buzz('tap');
+ if(d.tab){tab=d.tab;$('#main').scrollTop=0;enter()}if(d.range){range=d.range;enter(1);charts(range)}if('close'in d)close();if(d.mode)gate(d.mode);;
+ if('max'in d){const f=$('#f');f.amt.value=(Math.floor(have(f.from.value)*price(f.from.value)*100)/100).toFixed(2)}
+ if(d.coin){const i=d.coin;open(`<h1>${C[i][0]}</h1><div class="bal">${usd(S.p[i])}</div><div class="${cls(chg(i,range))}">${pct(chg(i,range))} <span class="dim">${range}</span></div>${chart(series(i,range))}<p class="dim">${status()}</p><p class="dim">You hold ${qty(S.h[i]||0)} ${i}, worth ${usd((S.h[i]||0)*S.p[i])}</p><button class="btn" data-act="Buy" data-pre="${i}">Buy ${i}</button>${S.h[i]>0?`<button class="btn alt" data-act="Swap" data-pre="${i}">Swap ${i}</button>`:''}<button class="btn alt" data-close>Close</button>`)}
+ if(d.act=='Logout'){S.in=false;save();gate('Log in')}else if(d.act=='Reset')open('<h1>Start over?</h1><p class="dim">This clears your play money, coins and activity.</p><button class="btn" data-wipe>Clear and start over</button><button class="btn alt" data-close>Keep my wallet</button>');else if(d.act)form(d.act,d.pre);
+ if('wipe'in d){localStorage.removeItem(KEY);S=null;tab='Wallet';for(const k in cache)delete cache[k];close();gate()}});
+document.addEventListener('change',e=>{if(e.target.id=='from')avail()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='f')return submit(e.target);
+ const name=$('#nm').value.trim(),er=t=>$('#serr').textContent=t;if(!name)return er('Type a name to continue.');
+ if(!S){const n=$('#st')?Number($('#st').value.replace(/[$,\s]/g,'')):10000;if(!(n>0)||n>1e9)return er('Enter an amount above zero, up to $1 billion.');S=fresh(n)}
+ S.name=name;S.in=true;save();last=0;tab='Wallet';document.activeElement?.blur();enter();$('#gate').classList.add('off');buzz('success')});
+{const b=$('#body');let y0=null,dy=0;
+b.addEventListener('touchstart',e=>{y0=b.scrollTop<=0&&!e.target.closest('input,select')?e.touches[0].clientY:null;dy=0},{passive:true});
+b.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>6){if(e.cancelable)e.preventDefault();b.style.transition='none';b.style.transform=`translateY(${dy}px)`}},{passive:false});
+const end=()=>{b.style.transition=b.style.transform='';if(y0!==null&&dy>110)close();y0=null};b.addEventListener('touchend',end);b.addEventListener('touchcancel',end)}
+setInterval(()=>{if(!S||document.hidden||L.at)return;IDS.forEach(i=>{const b=C[i][1];S.p[i]=Math.max(b*.2,S.p[i]*(1+(Math.random()-.5)*C[i][3]*.12+(b-S.p[i])/b*.002))});save();if(idle())draw()},2500);
+setInterval(spot,15000);setInterval(()=>{if(online&&!document.hidden)charts(range)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)spot()});
+useLive();spot();charts(range);
+if(S&&S.in&&S.name){$('#gate').classList.add('off');enter()}else{gate();draw()}
+addEventListener('pagehide',()=>S&&save());
+</script></body></html>
