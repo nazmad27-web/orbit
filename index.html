@@ -91,7 +91,28 @@ function fit(){const a=screen.width,b=screen.height,full=innerWidth>innerHeight?
  document.documentElement.style.setProperty('--full',navigator.standalone&&gap>0&&gap<100?full+'px':'100dvh')}
 fit();addEventListener('resize',fit);addEventListener('pageshow',fit);
 const $=s=>document.querySelector(s),KEY='orbit-sim-1';
-const C={BTC:['Bitcoin',90000,'#ffc46b',.02],ETH:['Ethereum',3000,'#a9b8ff',.03],SOL:['Solana',140,'#8be8d0',.04],XRP:['XRP',2,'#b9d4e8',.04],ADA:['Cardano',.45,'#8fc0ff',.045],DOGE:['Dogecoin',.15,'#f0dc8c',.055]};
+// Biggest first. Each coin: name, made-up price for when live prices have never loaded, colour, made-up swing.
+const C={BTC:['Bitcoin',45500,'#ffc46b',.02],ETH:['Ethereum',1480,'#a9b8ff',.03],USDT:['Tether',1,'#7fd8b4',.0004],BNB:['BNB',444,'#f2e797',.05],
+ XRP:['XRP',.745,'#b9d4e8',.04],SOL:['Solana',57.7,'#8be8d0',.04],HYPE:['Hyperliquid',65.1,'#adf297',.05],ZEC:['Zcash',607,'#9b97f2',.05],
+ DOGE:['Dogecoin',.0476,'#f0dc8c',.055],LINK:['Chainlink',7.58,'#97f2d0',.05],ADA:['Cardano',.124,'#8fc0ff',.045],XLM:['Stellar',.111,'#dff297',.05],
+ BCH:['Bitcoin Cash',177,'#97c4f2',.05],LTC:['Litecoin',42.2,'#f297aa',.05],NEAR:['NEAR Protocol',2.1,'#97f29e',.05],UNI:['Uniswap',4.23,'#b997f2',.05],
+ AVAX:['Avalanche',5.62,'#f2d497',.05],SUI:['Sui',.554,'#97f2ee',.05],HBAR:['Hedera',.0445,'#f297db',.05],TAO:['Bittensor',164,'#c0f297',.05],
+ SHIB:['Shiba Inu',3.12e-6,'#97a6f2',.05],QNT:['Quant',116,'#f2a297',.05],CRO:['Cronos',.0316,'#97f2bd',.05],PEPE:['Pepe',3.9e-6,'#d897f2',.05],
+ ENA:['Ethena',.117,'#f2f297',.05],PAXG:['PAX Gold',3580,'#f2cf6e',.01],AAVE:['Aave',90.4,'#f297bc',.05],MORPHO:['Morpho',1.51,'#a2f297',.05],
+ ASTER:['Aster',.391,'#a697f2',.05],SKY:['Sky',.0424,'#f2c197',.05],ALGO:['Algorand',.105,'#97f2dc',.05],WLD:['Worldcoin',.24,'#f297ee',.05],
+ DOT:['Polkadot',.524,'#d3f297',.05],PUMP:['Pump.fun',.00252,'#97b9f2',.05],ICP:['Internet Computer',1.43,'#f2979e',.05],ETC:['Ethereum Classic',4.83,'#97f2aa',.05],
+ ONDO:['Ondo',.153,'#c597f2',.05],ARB:['Arbitrum',.1,'#f2df97',.05],POL:['Polygon',.0541,'#97eaf2',.05],RENDER:['Render',.985,'#f297cf',.05],
+ ATOM:['Cosmos',.913,'#b5f297',.05],INJ:['Injective',4.84,'#979af2',.05],CAKE:['PancakeSwap',1.41,'#f2ae97',.05],ZRO:['LayerZero',.624,'#97f2c9',.05],
+ STRK:['Starknet',.0501,'#e397f2',.05],VET:['VeChain',.00423,'#e6f297',.05],FIL:['Filecoin',.421,'#97cbf2',.05],DASH:['Dash',27.6,'#f297b1',.05],
+ FLR:['Flare',.00398,'#97f297',.05],ETHFI:['Ether.fi',.349,'#b297f2',.05],STX:['Stacks',.179,'#f2cd97',.05],RAY:['Raydium',1.2,'#97f2e7',.05],
+ PYTH:['Pyth Network',.0399,'#f297e2',.05],AERO:['Aerodrome',.383,'#c8f297',.05],APT:['Aptos',.337,'#97adf2',.05],TRUMP:['Official Trump',.715,'#f29b97',.05],
+ TIA:['Celestia',.227,'#97f2b6',.05],CRV:['Curve DAO',.131,'#d097f2',.05],SEI:['Sei',.0297,'#f2eb97',.05],XTZ:['Tezos',.18,'#97def2',.05],
+ VIRTUAL:['Virtuals Protocol',.286,'#f297c4',.05],FET:['Artificial Superintelligence',.0809,'#a9f297',.05],PENGU:['Pudgy Penguins',.00306,'#9f97f2',.05],BONK:['Bonk',1.88e-6,'#f2ba97',.05],
+ PENDLE:['Pendle',.937,'#97f2d4',.05],WLFI:['World Liberty Financial',.00606,'#ef97f2',.05],LDO:['Lido DAO',.196,'#daf297',.05],GRT:['The Graph',.0136,'#97c0f2',.05],
+ FLOKI:['Floki',1.5e-5,'#f297a5',.05],OP:['Optimism',.0601,'#97f2a3',.05],JASMY:['JasmyCoin',.0026,'#be97f2',.05],ENS:['Ethereum Name Service',2.82,'#f2d897',.05],
+ WIF:['dogwifhat',.105,'#97f1f2',.05],SAND:['The Sandbox',.0269,'#f297d7',.05],MANA:['Decentraland',.0456,'#bcf297',.05],AXS:['Axie Infinity',.504,'#97a1f2',.05],
+ APE:['ApeCoin',.049,'#f2a797',.05],IMX:['Immutable',.0639,'#97f2c1',.05],COMP:['Compound',9.26,'#dc97f2',.05],CHZ:['Chiliz',.0063,'#edf297',.05],
+ SNX:['Synthetix',.113,'#97d3f2',.05]};
 const IDS=Object.keys(C),PALS=['Mara (sim)','Theo (sim)','Pip (sim)'],R={'1D':.35,'1W':1,'1M':1.8,'1Y':4};
 const fresh=n=>({start:n,cash:n,h:{},cost:{},tx:[],live:!!L.at,p:Object.fromEntries(IDS.map(i=>[i,L.p[i]||C[i][1]])),seed:Date.now()%1e6});
 // Live prices: Coinbase public market data, no key. L keeps the last real prices and charts.
@@ -99,9 +120,10 @@ const LK='orbit-live-1',SPAN={'1D':[86400,900,3e5],'1W':[604800,3600,18e5],'1M':
 let L={at:0,p:{},c:{}},online=false,S=null,tab='Wallet',range='1D';
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 try{L=JSON.parse(localStorage.getItem(LK))||L}catch(e){}
+if(S)for(const i of IDS)S.p[i]??=L.p[i]||C[i][1];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:Math.abs(n)<1&&n?4:2});
-const qty=n=>n.toLocaleString('en-US',{maximumFractionDigits:6});
+const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',...(n&&Math.abs(n)<.01?{maximumSignificantDigits:4}:{maximumFractionDigits:Math.abs(n)<1&&n?4:2})});
+const qty=n=>n.toLocaleString('en-US',{maximumFractionDigits:n>=1e6?0:6});
 const pct=n=>n===null?'No chart data yet':`${n>=0?'▲':'▼'} ${Math.abs(n).toFixed(2)}%`,cls=n=>n===null?'dim':n>=0?'up':'down';
 const total=()=>S.cash+IDS.reduce((a,i)=>a+(S.h[i]||0)*S.p[i],0);
 const cache={};
@@ -117,7 +139,7 @@ function chart(a){const lo=Math.min(...a),d=Math.max(...a)-lo,p=a.map((v,i)=>`${
 const seg=()=>`<div class="seg">${Object.keys(R).map(r=>`<button data-range="${r}" class="${r==range?'on':''}">${r}</button>`).join('')}</div>`;
 const icon=i=>`<span class="ic" style="background:${C[i]?C[i][2]:'#ff9d7a'}">${C[i]?i[0]:'$'}</span>`;
 const mark='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="13" cy="17" r="9" fill="#ff4b4e"/><circle cx="24" cy="6" r="4" fill="#ff9d7a"/></svg>';
-const coinRow=(i,own)=>{const c=chg(i,range);return`<button class="row" data-coin="${i}">${icon(i)}<span><b>${C[i][0]}</b><small>${own?qty(S.h[i]||0)+' '+i:i}</small></span><span class="r"><b>${usd(own?(S.h[i]||0)*S.p[i]:S.p[i])}</b><small class="${cls(c)}">${pct(c)}</small></span></button>`};
+const coinRow=(i,own)=>{const c=chg(i,range);return`<button class="row" data-coin="${i}">${icon(i)}<span><b>${C[i][0]}</b><small>${own?qty(S.h[i]||0)+' '+i:i}</small></span><span class="r"><b>${usd(own?(S.h[i]||0)*S.p[i]:S.p[i])}</b><small class="${L.miss?.includes(i)?'dim':cls(c)}">${L.miss?.includes(i)?'Price not updating':pct(c)}</small></span></button>`};
 const txRow=t=>`<div class="row">${icon(t.i)}<span><b>${t.t}</b><small>${new Date(t.d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</small></span><span class="r"><b>${t.a}</b></span></div>`;
 const ICONS={Wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h1"/>',Market:'<path d="M4 17l5-6 4 3 7-8"/>',Activity:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',Settings:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/>',Reload:'<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/>'};
 const item=(t,a)=>`<button ${a}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg>${t}</button>`;
@@ -126,7 +148,7 @@ const menu=on=>{$('#app').classList.toggle('menu',on);$('#burger').setAttribute(
 function draw(){if(!S)return;const m=$('#main'),y=m.scrollTop;
  for(const b of document.querySelectorAll('#nav [data-tab]')){const on=b.dataset.tab==tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
  const pl=total()-S.start,w=tab=='Wallet';$('#title').innerHTML=w?`<span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span>`:`<h1>${tab}</h1>`;$('#side').innerHTML=w?`Profit <b class="${cls(pl)}">${usd(pl)}</b>`:'';
- if(tab=='Wallet'){const a=folio(range),d=a[59]-a[0],own=IDS.filter(i=>S.h[i]>1e-9),ok=own.every(i=>ready(i,range));
+ if(tab=='Wallet'){const a=folio(range),d=a[59]-a[0],own=IDS.filter(i=>S.h[i]*S.p[i]>=.01),ok=own.every(i=>ready(i,range));
   m.innerHTML=`<div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${online?'':`<div class="dim" id="stale">Not live. ${status()}</div>`}${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2>${S.cash<.01?'':`<div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>`}${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
  if(tab=='Market')m.innerHTML=`<p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`;
  if(tab=='Activity')m.innerHTML=`${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`;
@@ -143,28 +165,32 @@ function useLive(){if(!S||!L.at)return;const was=total();for(const i of IDS)if(L
  if(!S.live){S.start+=total()-was;S.live=true} // moving from made-up to real prices is not profit
  save()}
 let busy=false;
-const prices=f=>Object.fromEntries(IDS.map((i,k)=>{const v=f(i,k);if(!(v>0&&isFinite(v)))throw Error('bad price');return[i,v]}));
+// Use every coin the source has. L.miss lists any it left out, so the app can say those are not updating.
+const prices=f=>{const n={};for(const i of IDS){let v;try{v=f(i)}catch(e){}if(v>0&&isFinite(v))n[i]=v}if(Object.keys(n).length<IDS.length/2)throw Error('bad prices');return n};
 async function spot(){if(busy||document.hidden)return;busy=true;const first=!L.at;
  try{let n;try{const q=(await get('https://api.coinbase.com/v2/exchange-rates?currency=USD')).data.rates;n=prices(i=>1/Number(q[i]))}
-  catch(e){const q=await Promise.all(IDS.map(i=>get(`https://api.exchange.coinbase.com/products/${i}-USD/ticker`)));n=prices((i,k)=>Number(q[k].price))}
-  L.p=n;L.at=Date.now();online=true;keep();useLive()}catch(e){online=false;clearTimeout(spot.t);spot.t=setTimeout(spot,3000)}
+  catch(e){const q=await get('https://api.exchange.coinbase.com/products/stats');n=prices(i=>Number(q[i+'-USD'].stats_24hour.last))}
+  L.miss=IDS.filter(i=>!n[i]);L.p={...L.p,...n};L.at=Date.now();online=true;keep();useLive()}catch(e){online=false;clearTimeout(spot.t);spot.t=setTimeout(spot,3000)}
  busy=false;show();if(online&&first)charts(range)}
-const loading={};
-async function charts(r){if(!L.at||loading[r])return;loading[r]=true;const[span,gap,ttl]=SPAN[r];
- for(const i of IDS){const k=i+r;if(L.c[k]&&Date.now()-L.c[k].t<ttl)continue;
-  try{const now=Math.floor(Date.now()/1000),from=now-span,rows=[];
-   for(let a=from;a<now;a+=gap*290){const b=Math.min(now,a+gap*290);rows.push(...await get(`https://api.exchange.coinbase.com/products/${i}-USD/candles?granularity=${gap}&start=${new Date(a*1e3).toISOString()}&end=${new Date(b*1e3).toISOString()}`));await new Promise(f=>setTimeout(f,130))}
-   const q=rows.filter(x=>x[0]>=from-gap&&x[4]>0).sort((a,b)=>a[0]-b[0]);if(q.length<10)throw Error('no candles');
-   L.c[k]={t:Date.now(),v:Array.from({length:60},(_,n)=>q[Math.round(n/59*(q.length-1))][4])}}catch(e){}}
- loading[r]=false;keep();if(r==range)show()}
+// Charts load for the coins you own first, then for the rest while Market or a coin page needs them. Three at a time keeps under Coinbase's limit.
+let loading='',more=0,shown=0;
+const needed=()=>{const own=IDS.filter(i=>S?.h[i]>0),c=$('#body').dataset.coin;return[...new Set([...(c?[c]:[]),...own,...(tab=='Market'?IDS:[])])]};
+async function candles(i,r){const[span,gap]=SPAN[r],now=Math.floor(Date.now()/1000),from=now-span,rows=[];
+ for(let a=from;a<now;a+=gap*290){const b=Math.min(now,a+gap*290);rows.push(...await get(`https://api.exchange.coinbase.com/products/${i}-USD/candles?granularity=${gap}&start=${new Date(a*1e3).toISOString()}&end=${new Date(b*1e3).toISOString()}`));await new Promise(f=>setTimeout(f,350))}
+ const q=rows.filter(x=>x[0]>=from-gap&&x[4]>0).sort((a,b)=>a[0]-b[0]);if(q.length<10)throw Error('no candles');
+ L.c[i+r]={t:Date.now(),v:Array.from({length:60},(_,n)=>q[Math.round(n/59*(q.length-1))][4])}}
+async function charts(r){if(!L.at||!S||loading==r)return;loading=r;const run=++more,tried=new Set();
+ const next=()=>run==more&&needed().find(i=>!tried.has(i)&&!(Date.now()-L.c[i+r]?.t<SPAN[r][2]));
+ const work=async()=>{for(let i;i=next();){tried.add(i);try{await candles(i,r)}catch(e){await new Promise(f=>setTimeout(f,350))}if(run==more&&Date.now()-shown>900){shown=Date.now();show()}}};
+ await Promise.all([work(),work(),work()]);if(run!=more)return;loading='';keep();show()}
 let last=0,raf=0;
 function count(){const el=$('#bal');if(!el)return;const to=total(),from=last,t0=performance.now();last=to;cancelAnimationFrame(raf);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches||from==to)return;
  const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=usd(from+(to-from)*(1-(1-k)**3));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function enter(chartOnly){const m=$('#main');draw();m.querySelector('.chart')?.classList.add('draw');if(chartOnly)return;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(enter.t);enter.t=setTimeout(()=>m.classList.remove('in'),650)}
 const buzz=k=>{try{webkit.messageHandlers.haptic.postMessage(k)}catch(e){navigator.vibrate&&navigator.vibrate(k=='success'?20:8)}};
-const open=h=>{$('#body').innerHTML=h;$('#body').dataset.coin='';$('#sheet').classList.add('open')},close=()=>$('#sheet').classList.remove('open');
-const log=(t,i,a)=>{S.tx.unshift({t,i,a,d:Date.now()});S.tx.length=Math.min(S.tx.length,100);save();draw()};
+const open=h=>{$('#body').innerHTML=h;$('#body').dataset.coin='';$('#sheet').classList.add('open')},close=()=>{$('#sheet').classList.remove('open');$('#body').dataset.coin=''};
+const log=(t,i,a)=>{S.tx.unshift({t,i,a,d:Date.now()});S.tx.length=Math.min(S.tx.length,100);save();draw();charts(range)};
 const done=(t,s)=>{buzz('success');open(`<div class="done"><div class="tick">✓</div><h1>${t}</h1><p class="dim">${s}<br>Simulated. No real funds moved.</p><button class="btn" data-close>Done</button></div>`)};
 const coinPage=i=>`<h1>${C[i][0]}</h1><div class="bal">${usd(S.p[i])}</div><div class="${cls(chg(i,range))}">${pct(chg(i,range))} <span class="dim">${range}</span></div>${chart(series(i,range))}<p class="dim">${status()}</p><p class="dim">You hold ${qty(S.h[i]||0)} ${i}, worth ${usd((S.h[i]||0)*S.p[i])}</p><button class="btn" data-act="Buy" data-pre="${i}">Buy ${i}</button>${S.h[i]>0?`<button class="btn alt" data-act="Swap" data-pre="${i}">Swap ${i}</button>`:''}<button class="btn alt" data-close>Close</button>`;
 const opts=(a,s)=>a.map(i=>`<option value="${i}" ${i==s?'selected':''}>${C[i]?C[i][0]+' ('+i+')':i=='USD'?'Cash':i}</option>`).join('');
@@ -188,9 +214,9 @@ function gate(m){mode=m||(S?'Log in':'Register');const g=$('#gate'),nm=$('#nm')?
  g.innerHTML=`${mark.replace('width="30" height="30"','width="72" height="72"')}<h1 style="margin:16px 0 6px;font-size:32px;line-height:1.15">${mode=='Log in'?'Welcome back':'Create your profile'}</h1><p class="dim" style="margin:0 0 18px">Any name works. No password or email needed, and it stays on this device.</p><div class="seg">${['Register','Log in'].map(x=>`<button data-mode="${x}" class="${x==mode?'on':''}">${x}</button>`).join('')}</div><form id="s"><label for="nm">Name</label><input id="nm" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Your name" value="${esc(nm)}">${S?`<p class="dim">Your saved balance: <b>${usd(total())}</b></p>`:mode=='Register'?'<label for="st">Starting play money</label><input id="st" inputmode="decimal" value="10,000">':'<p class="dim">No wallet saved here yet, so you will start with $10,000 in play money.</p>'}<div class="err" id="serr" role="alert"></div><button class="btn">${mode=='Log in'?'Log in':'Register'}</button></form>`}
 document.addEventListener('click',e=>{if(e.target.id=='sheet')return close();if(e.target.id=='shade')return menu(false);const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!b.matches('form .btn:not([type=button])'))buzz('tap');
  if('menu'in d)return menu(!$('#app').classList.contains('menu'));if('reload'in d){menu(false);refresh()}
- if(d.tab){menu(false);tab=d.tab;$('#main').scrollTop=0;enter()}if(d.range){range=d.range;enter(1);charts(range)}if('close'in d)close();if(d.mode)gate(d.mode);;
+ if(d.tab){menu(false);tab=d.tab;$('#main').scrollTop=0;enter();charts(range)}if(d.range){range=d.range;enter(1);charts(range)}if('close'in d)close();if(d.mode)gate(d.mode);;
  if('max'in d){const f=$('#f');f.amt.value=(Math.floor(have(f.from.value)*price(f.from.value)*100)/100).toFixed(2)}
- if(d.coin){open(coinPage(d.coin));$('#body').dataset.coin=d.coin}
+ if(d.coin){open(coinPage(d.coin));$('#body').dataset.coin=d.coin;charts(range)}
  if(d.act=='Logout'){S.in=false;save();gate('Log in')}else if(d.act=='Reset')open('<h1>Start over?</h1><p class="dim">This clears your play money, coins and activity.</p><button class="btn" data-wipe>Clear and start over</button><button class="btn alt" data-close>Keep my wallet</button>');else if(d.act)form(d.act,d.pre);
  if('wipe'in d){localStorage.removeItem(KEY);S=null;tab='Wallet';for(const k in cache)delete cache[k];close();gate()}});
 document.addEventListener('change',e=>{if(e.target.id=='from')avail()});
@@ -198,7 +224,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){if($('#app').classLi
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='f')return submit(e.target);
  const name=$('#nm').value.trim(),er=t=>$('#serr').textContent=t;if(!name)return er('Type a name to continue.');
  if(!S){const n=$('#st')?Number($('#st').value.replace(/[$,\s]/g,'')):10000;if(!(n>0)||n>1e9)return er('Enter an amount above zero, up to $1 billion.');S=fresh(n)}
- S.name=name;S.in=true;save();last=0;tab='Wallet';document.activeElement?.blur();enter();$('#gate').classList.add('off');buzz('success')});
+ S.name=name;S.in=true;save();last=0;tab='Wallet';document.activeElement?.blur();enter();$('#gate').classList.add('off');buzz('success');charts(range)});
 {const b=$('#body');let y0=null,dy=0;
 b.addEventListener('touchstart',e=>{y0=b.scrollTop<=0&&!e.target.closest('input,select')?e.touches[0].clientY:null;dy=0},{passive:true});
 b.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>6){if(e.cancelable)e.preventDefault();b.style.transition='none';b.style.transform=`translateY(${dy}px)`}},{passive:false});
