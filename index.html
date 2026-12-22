@@ -14,7 +14,30 @@ html,body{margin:0;height:100%;background:#0d0408;color:var(--ink);font:16px/1.4
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0;text-align:left}
 :focus-visible{outline:2px solid var(--peach);outline-offset:2px}
 #app{max-width:440px;height:100dvh;margin:auto;position:relative;overflow:hidden;overflow:clip;background:radial-gradient(120% 45% at 85% 0,#7d1c2e 0,transparent 70%),var(--bg);display:flex;flex-direction:column}
-main{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px 28px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+header{flex:none;position:relative;z-index:4;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 20px 8px 12px}
+#title{flex:1;min-width:0}#title h1{margin:0}#side{flex:none}
+#burger{flex:none;width:44px;height:44px;border-radius:14px;position:relative}
+#burger i{position:absolute;left:11px;width:22px;height:2.5px;border-radius:9px;background:var(--ink);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#burger i:nth-child(1){top:14px}#burger i:nth-child(2){top:21px}#burger i:nth-child(3){top:28px}
+.menu #burger i:nth-child(1){transform:translateY(7px) rotate(45deg)}.menu #burger i:nth-child(2){opacity:0;transform:scaleX(.2)}.menu #burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+#view{flex:1;min-height:0;position:relative;overflow:hidden;overflow:clip}
+main{height:100%;overflow-y:auto;padding:10px 20px calc(env(safe-area-inset-bottom) + 28px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+main.ease{transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+#pull{position:absolute;inset:0 0 auto;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;transition:opacity .3s;pointer-events:none}
+#pull .orb{zoom:.42}#pull.drag .orb *{animation-play-state:paused;animation-delay:calc(var(--p,0)*-2.6s)}
+.orb{position:relative;width:150px;height:110px;transform:rotate(-16deg);isolation:isolate;flex:none}
+.orb *{position:absolute;left:50%;top:50%}
+.planet{width:62px;height:62px;margin:-31px;border-radius:50%;z-index:1;background:radial-gradient(circle at 34% 28%,#ff8d7c,var(--coral) 45%,#b3243a);box-shadow:0 0 44px #ff4b4e66;animation:breathe 2.6s ease-in-out infinite}
+.ring{width:136px;height:44px;margin:-22px -68px;border:2px solid #ff9d7a55;border-radius:50%;clip-path:inset(0 0 50% 0);z-index:0}.ring.front{clip-path:inset(50% 0 0 0);z-index:2}
+.mx{width:0;height:0;z-index:3;animation:mx 2.6s infinite,mz 2.6s step-end infinite}
+.moon{width:20px;height:20px;margin:-10px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffd0b8,var(--peach) 60%);animation:my 2.6s infinite}
+@keyframes mx{0%,100%{transform:translateX(-67px);animation-timing-function:cubic-bezier(.37,0,.63,1)}50%{transform:translateX(67px);animation-timing-function:cubic-bezier(.37,0,.63,1)}}
+@keyframes my{0%{transform:none;animation-timing-function:cubic-bezier(.61,1,.88,1)}25%{transform:translateY(21px);animation-timing-function:cubic-bezier(.37,0,.63,1)}75%{transform:translateY(-21px);animation-timing-function:cubic-bezier(.12,0,.39,0)}100%{transform:none}}
+@keyframes mz{0%{z-index:3}50%{z-index:0}}
+@keyframes breathe{50%{transform:scale(1.05);box-shadow:0 0 64px #ff4b4e99}}
+#load{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(90% 50% at 50% 42%,#7d1c2e,transparent),var(--bg);transition:opacity .6s,transform .6s cubic-bezier(.4,0,.2,1),visibility .6s}
+#load.off{opacity:0;transform:scale(1.12);visibility:hidden}
+#load b{font-size:30px;letter-spacing:-.02em;margin-top:26px;animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}#load .dim{margin-top:4px;animation:soft 2.6s ease-in-out infinite}@keyframes soft{50%{opacity:.45}}
 main.in>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) backwards}main.in>:nth-child(n+4){animation-delay:.05s}main.in>:nth-child(n+7){animation-delay:.1s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .draw polyline{stroke-dasharray:1;animation:trace .8s ease-out}.draw polygon{animation:fade .9s}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes fade{from{opacity:0}}
@@ -22,10 +45,9 @@ button{transition:transform .18s,background .2s,color .2s;user-select:none;-webk
 h1{font-size:26px;margin:0 0 16px}h2{font-size:18px;margin:26px 0 10px}
 .dim{color:var(--dim);font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
 .bal{font-size:clamp(34px,11.5vw,48px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.15}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .logo{display:flex;gap:9px;align-items:center;font-weight:800;font-size:19px}
 svg.chart{width:calc(100% + 40px);margin:14px -20px 6px;height:150px;display:block}
-.logo{min-width:0}.who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logo svg,.top>.dim{flex:none}.top{gap:12px}
+.logo{min-width:0}.who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logo svg{flex:none}
 .seg{display:flex;gap:6px}.seg button{flex:1;text-align:center;min-height:44px;border-radius:14px;color:var(--dim);font-weight:700}
 .seg .on{background:var(--card);color:var(--ink)}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
@@ -35,8 +57,13 @@ svg.chart{width:calc(100% + 40px);margin:14px -20px 6px;height:150px;display:blo
 .row>span:nth-child(2){flex:1;min-width:0}.row .r{text-align:right;font-variant-numeric:tabular-nums}.row small{display:block;color:var(--dim);font-size:14px}
 .row small.up{color:var(--up)}.row small.down{color:var(--down)}
 .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#190911;flex:none}
-nav{flex:none;display:flex;border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);background:#220d16}
-nav button{flex:1;min-height:46px;text-align:center;color:var(--dim);font-weight:700;font-size:15px;border-radius:14px}nav .on{color:var(--coral)}
+#shade{position:absolute;inset:0;z-index:3;background:#0d0408b8;opacity:0;visibility:hidden;transition:.3s}.menu #shade{opacity:1;visibility:visible}
+nav{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 64px);left:12px;width:min(260px,calc(100% - 24px));max-height:calc(100% - env(safe-area-inset-top) - 84px);overflow:auto;padding:8px;border-radius:24px;border:1px solid var(--line);background:#290f1a;box-shadow:0 18px 50px #0008;transform-origin:24px 0;transform:translateY(-10px) scale(.92);opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.25,1),opacity .2s,visibility .35s}
+.menu nav{transform:none;opacity:1;visibility:visible}
+nav button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 14px;font-weight:700;font-size:17px;border-radius:16px}
+nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .on{color:var(--coral);background:var(--card)}nav hr{border:0;border-top:1px solid var(--line);margin:8px 14px}
+.menu nav button{animation:rise .4s cubic-bezier(.2,.8,.2,1) backwards}.menu nav button:nth-of-type(2){animation-delay:.04s}.menu nav button:nth-of-type(3){animation-delay:.08s}.menu nav button:nth-of-type(4){animation-delay:.12s}.menu nav button:nth-of-type(5){animation-delay:.16s}
 .btn{display:block;width:100%;min-height:52px;border-radius:18px;background:linear-gradient(180deg,#ff6a5f,var(--coral));color:#1f0508;text-align:center;font-weight:800;margin-top:16px}
 .btn.alt{background:var(--card);color:var(--ink)}.btn:active,.acts button:active{transform:scale(.97)}
 label{display:block;margin:14px 0 6px;color:var(--dim);font-size:14px}
@@ -52,7 +79,10 @@ input,select{width:100%;min-height:52px;border-radius:16px;border:1px solid var(
 #gate.off{opacity:0;transform:scale(1.08);visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><div id="app">
-<main id="main"></main><nav id="nav"></nav>
+<div id="load" role="status"><div class="orb" aria-hidden="true"><i class="ring"></i><i class="planet"></i><i class="ring front"></i><i class="mx"><i class="moon"></i></i></div><b>Orbit</b><span class="dim">Getting live prices</span></div>
+<header><button id="burger" data-menu aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button><div id="title"></div><div id="side" class="dim"></div></header>
+<div id="view"><div id="pull"><div class="orb" aria-hidden="true"><i class="ring"></i><i class="planet"></i><i class="ring front"></i><i class="mx"><i class="moon"></i></i></div><span class="dim" id="pullt" role="status"></span></div><main id="main"></main></div>
+<div id="shade"></div><nav id="nav" aria-label="Main"></nav>
 <div id="sheet"><div id="body" role="dialog" aria-modal="true"></div></div><div id="gate"></div></div>
 <script>
 const $=s=>document.querySelector(s),KEY='orbit-sim-1';
@@ -84,18 +114,24 @@ const icon=i=>`<span class="ic" style="background:${C[i]?C[i][2]:'#ff9d7a'}">${C
 const mark='<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="13" cy="17" r="9" fill="#ff4b4e"/><circle cx="24" cy="6" r="4" fill="#ff9d7a"/></svg>';
 const coinRow=(i,own)=>{const c=chg(i,range);return`<button class="row" data-coin="${i}">${icon(i)}<span><b>${C[i][0]}</b><small>${own?qty(S.h[i]||0)+' '+i:i}</small></span><span class="r"><b>${usd(own?(S.h[i]||0)*S.p[i]:S.p[i])}</b><small class="${cls(c)}">${pct(c)}</small></span></button>`};
 const txRow=t=>`<div class="row">${icon(t.i)}<span><b>${t.t}</b><small>${new Date(t.d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</small></span><span class="r"><b>${t.a}</b></span></div>`;
+const ICONS={Wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h1"/>',Market:'<path d="M4 17l5-6 4 3 7-8"/>',Activity:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',Settings:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/>',Reload:'<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/>'};
+const item=(t,a)=>`<button ${a}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg>${t}</button>`;
+$('#nav').innerHTML=['Wallet','Market','Activity','Settings'].map(t=>item(t,`data-tab="${t}"`)).join('')+'<hr>'+item('Reload','data-reload');
+const menu=on=>{$('#app').classList.toggle('menu',on);$('#burger').setAttribute('aria-expanded',on)};
 function draw(){if(!S)return;const m=$('#main'),y=m.scrollTop;
- $('#nav').innerHTML=['Wallet','Market','Activity','Settings'].map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${t}</button>`).join('');
- if(tab=='Wallet'){const a=folio(range),d=a[59]-a[0],own=IDS.filter(i=>S.h[i]>1e-9),ok=own.every(i=>ready(i,range)),pl=total()-S.start;
-  m.innerHTML=`<div class="top"><span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span><span class="dim">Profit <b class="${cls(pl)}">${usd(pl)}</b></span></div><div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2><div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
- if(tab=='Market')m.innerHTML=`<h1>Market</h1><p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`;
- if(tab=='Activity')m.innerHTML=`<h1>Activity</h1>${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`;
- if(tab=='Settings')m.innerHTML=`<h1>Settings</h1><div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`;
+ for(const b of document.querySelectorAll('#nav [data-tab]')){const on=b.dataset.tab==tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+ const pl=total()-S.start,w=tab=='Wallet';$('#title').innerHTML=w?`<span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span>`:`<h1>${tab}</h1>`;$('#side').innerHTML=w?`Profit <b class="${cls(pl)}">${usd(pl)}</b>`:'';
+ if(tab=='Wallet'){const a=folio(range),d=a[59]-a[0],own=IDS.filter(i=>S.h[i]>1e-9),ok=own.every(i=>ready(i,range));
+  m.innerHTML=`<div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2><div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
+ if(tab=='Market')m.innerHTML=`<p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`;
+ if(tab=='Activity')m.innerHTML=`${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`;
+ if(tab=='Settings')m.innerHTML=`<div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`;
  m.scrollTop=y;count()}
 const status=()=>{if(!L.at)return'Made-up prices. Live prices could not be loaded here.';const t=new Date(L.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});return online?`Live prices from Coinbase, updated ${t}`:`Offline. Last real prices from ${t}`};
 const keep=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
 async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const q=await fetch(u,{signal:c.signal,cache:'no-store'});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(t)}}
-const idle=()=>!$('#sheet').classList.contains('open')&&!document.activeElement?.closest('#main');
+let pulling=false;
+const idle=()=>!pulling&&!$('#sheet').classList.contains('open')&&!document.activeElement?.closest('#main');
 function useLive(){if(!S||!L.at)return;const was=total();for(const i of IDS)if(L.p[i])S.p[i]=L.p[i];
  if(!S.live){S.start+=total()-was;S.live=true} // moving from made-up to real prices is not profit
  save()}
@@ -141,14 +177,15 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let mode='Register';
 function gate(m){mode=m||(S?'Log in':'Register');const g=$('#gate'),nm=$('#nm')?.value??S?.name??'';g.classList.remove('off');
  g.innerHTML=`${mark.replace('width="30" height="30"','width="72" height="72"')}<h1 style="margin:16px 0 6px;font-size:32px;line-height:1.15">${mode=='Log in'?'Welcome back':'Create your profile'}</h1><p class="dim" style="margin:0 0 18px">Any name works. No password or email needed, and it stays on this device.</p><div class="seg">${['Register','Log in'].map(x=>`<button data-mode="${x}" class="${x==mode?'on':''}">${x}</button>`).join('')}</div><form id="s"><label for="nm">Name</label><input id="nm" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Your name" value="${esc(nm)}">${S?`<p class="dim">Your saved balance: <b>${usd(total())}</b></p>`:mode=='Register'?'<label for="st">Starting play money</label><input id="st" inputmode="decimal" value="10,000">':'<p class="dim">No wallet saved here yet, so you will start with $10,000 in play money.</p>'}<div class="err" id="serr" role="alert"></div><button class="btn">${mode=='Log in'?'Log in':'Register'}</button></form>`}
-document.addEventListener('click',e=>{if(e.target.id=='sheet')return close();const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!b.matches('form .btn:not([type=button])'))buzz('tap');
- if(d.tab){tab=d.tab;$('#main').scrollTop=0;enter()}if(d.range){range=d.range;enter(1);charts(range)}if('close'in d)close();if(d.mode)gate(d.mode);;
+document.addEventListener('click',e=>{if(e.target.id=='sheet')return close();if(e.target.id=='shade')return menu(false);const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!b.matches('form .btn:not([type=button])'))buzz('tap');
+ if('menu'in d)return menu(!$('#app').classList.contains('menu'));if('reload'in d){menu(false);refresh()}
+ if(d.tab){menu(false);tab=d.tab;$('#main').scrollTop=0;enter()}if(d.range){range=d.range;enter(1);charts(range)}if('close'in d)close();if(d.mode)gate(d.mode);;
  if('max'in d){const f=$('#f');f.amt.value=(Math.floor(have(f.from.value)*price(f.from.value)*100)/100).toFixed(2)}
  if(d.coin){const i=d.coin;open(`<h1>${C[i][0]}</h1><div class="bal">${usd(S.p[i])}</div><div class="${cls(chg(i,range))}">${pct(chg(i,range))} <span class="dim">${range}</span></div>${chart(series(i,range))}<p class="dim">${status()}</p><p class="dim">You hold ${qty(S.h[i]||0)} ${i}, worth ${usd((S.h[i]||0)*S.p[i])}</p><button class="btn" data-act="Buy" data-pre="${i}">Buy ${i}</button>${S.h[i]>0?`<button class="btn alt" data-act="Swap" data-pre="${i}">Swap ${i}</button>`:''}<button class="btn alt" data-close>Close</button>`)}
  if(d.act=='Logout'){S.in=false;save();gate('Log in')}else if(d.act=='Reset')open('<h1>Start over?</h1><p class="dim">This clears your play money, coins and activity.</p><button class="btn" data-wipe>Clear and start over</button><button class="btn alt" data-close>Keep my wallet</button>');else if(d.act)form(d.act,d.pre);
  if('wipe'in d){localStorage.removeItem(KEY);S=null;tab='Wallet';for(const k in cache)delete cache[k];close();gate()}});
 document.addEventListener('change',e=>{if(e.target.id=='from')avail()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if($('#app').classList.contains('menu')){menu(false);$('#burger').focus()}else close()}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='f')return submit(e.target);
  const name=$('#nm').value.trim(),er=t=>$('#serr').textContent=t;if(!name)return er('Type a name to continue.');
  if(!S){const n=$('#st')?Number($('#st').value.replace(/[$,\s]/g,'')):10000;if(!(n>0)||n>1e9)return er('Enter an amount above zero, up to $1 billion.');S=fresh(n)}
@@ -157,10 +194,23 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='f')re
 b.addEventListener('touchstart',e=>{y0=b.scrollTop<=0&&!e.target.closest('input,select')?e.touches[0].clientY:null;dy=0},{passive:true});
 b.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>6){if(e.cancelable)e.preventDefault();b.style.transition='none';b.style.transform=`translateY(${dy}px)`}},{passive:false});
 const end=()=>{b.style.transition=b.style.transform='';if(y0!==null&&dy>110)close();y0=null};b.addEventListener('touchend',end);b.addEventListener('touchcancel',end)}
+// Pull down at the top of a page to reload prices. Dragging winds the moon around the planet; letting go sets it orbiting.
+const wait=t=>new Promise(f=>setTimeout(f,t)),HOLD=92,TRIP=70;let refreshing=false;
+function slide(y,ease){const m=$('#main'),p=$('#pull');m.classList.toggle('ease',!!ease);m.style.transform=y?`translateY(${y}px)`:'';p.style.opacity=Math.min(1,y/TRIP);p.style.setProperty('--p',y/HOLD)}
+async function refresh(){if(refreshing)return;refreshing=true;const t=$('#pullt');$('#main').scrollTop=0;$('#pull').classList.remove('drag');t.textContent='Reloading';slide(HOLD,true);
+ const go=async()=>{if(busy)while(busy)await wait(100);else await spot()};await Promise.all([go(),wait(1500)]);
+ if(online)charts(range);t.textContent=online?'Prices updated':'Could not get live prices';buzz(online?'success':'tap');await wait(700);slide(0,true);refreshing=false;enter(1)}
+{const m=$('#main'),p=$('#pull');let y0=null,y=0;
+m.addEventListener('touchstart',e=>{y=0;y0=!refreshing&&e.touches.length==1&&m.scrollTop<=0?e.touches[0].clientY:null;pulling=y0!==null},{passive:true});
+m.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;if(d<=0&&!y||e.touches.length>1){y0=null;pulling=false;if(y)slide(0,true);y=0;return}
+ if(e.cancelable)e.preventDefault();y=130*(1-Math.exp(-Math.max(0,d)/170));p.classList.add('drag');$('#pullt').textContent=y>=TRIP?'Let go to reload':'Pull to reload';slide(y)},{passive:false});
+const end=ok=>{pulling=false;if(y0===null)return;y0=null;if(ok&&y>=TRIP){buzz('tap');refresh()}else if(y)slide(0,true);y=0};m.addEventListener('touchend',()=>end(true));m.addEventListener('touchcancel',()=>end(false))}
 setInterval(()=>{if(!S||document.hidden||L.at)return;IDS.forEach(i=>{const b=C[i][1];S.p[i]=Math.max(b*.2,S.p[i]*(1+(Math.random()-.5)*C[i][3]*.12+(b-S.p[i])/b*.002))});save();if(idle())draw()},2500);
 setInterval(spot,15000);setInterval(()=>{if(online&&!document.hidden)charts(range)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)spot()});
-useLive();spot();charts(range);
-if(S&&S.in&&S.name){$('#gate').classList.add('off');enter()}else{gate();draw()}
+useLive();const first=spot();charts(range);
+if(S&&S.in&&S.name){$('#gate').classList.add('off');draw()}else{gate();draw()}
+// Loading screen: at least 1.8s so the animation reads, at most 3.5s if prices are slow.
+Promise.all([Promise.race([first,wait(3500)]),wait(1800)]).then(()=>{last=0;if(S)enter();$('#load').classList.add('off')});
 addEventListener('pagehide',()=>S&&save());
 </script></body></html>
