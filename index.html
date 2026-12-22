@@ -14,8 +14,7 @@ html,body{margin:0;height:100%;background:#0d0408;color:var(--ink);font:16px/1.4
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0;text-align:left}
 :focus-visible{outline:2px solid var(--peach);outline-offset:2px}
 #app{max-width:440px;height:100dvh;margin:auto;position:relative;overflow:hidden;overflow:clip;background:radial-gradient(120% 45% at 85% 0,#7d1c2e 0,transparent 70%),var(--bg);display:flex;flex-direction:column}
-.sim{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;background:var(--peach);color:#2b1420;z-index:9;pointer-events:none;white-space:nowrap}
-main{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 50px) 20px 28px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+main{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 20px 28px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 main.in>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) backwards}main.in>:nth-child(n+4){animation-delay:.05s}main.in>:nth-child(n+7){animation-delay:.1s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .draw polyline{stroke-dasharray:1;animation:trace .8s ease-out}.draw polygon{animation:fade .9s}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes fade{from{opacity:0}}
@@ -53,7 +52,6 @@ input,select{width:100%;min-height:52px;border-radius:16px;border:1px solid var(
 #gate.off{opacity:0;transform:scale(1.08);visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><div id="app">
-<div class="sim">Simulated</div>
 <main id="main"></main><nav id="nav"></nav>
 <div id="sheet"><div id="body" role="dialog" aria-modal="true"></div></div><div id="gate"></div></div>
 <script>
@@ -89,7 +87,7 @@ const txRow=t=>`<div class="row">${icon(t.i)}<span><b>${t.t}</b><small>${new Dat
 function draw(){if(!S)return;const m=$('#main'),y=m.scrollTop;
  $('#nav').innerHTML=['Wallet','Market','Activity','Settings'].map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${t}</button>`).join('');
  if(tab=='Wallet'){const a=folio(range),d=a[59]-a[0],own=IDS.filter(i=>S.h[i]>1e-9),ok=own.every(i=>ready(i,range)),pl=total()-S.start;
-  m.innerHTML=`<div class="top"><span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span><span class="dim">Profit <b class="${cls(pl)}">${usd(pl)}</b></span></div><div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2><div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
+  m.innerHTML=`<div class="top"><span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span><span class="dim">Profit <b class="${cls(pl)}">${usd(pl)}</b></span></div><div class="dim">Practice balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2><div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
  if(tab=='Market')m.innerHTML=`<h1>Market</h1><p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`;
  if(tab=='Activity')m.innerHTML=`<h1>Activity</h1>${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`;
  if(tab=='Settings')m.innerHTML=`<h1>Settings</h1><div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`;
