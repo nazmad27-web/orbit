@@ -10,10 +10,11 @@
 <style>
 :root{--bg:#190911;--card:#331420;--line:#4c2230;--ink:#fff4ec;--dim:#d3a9b0;--coral:#ff4b4e;--peach:#ff9d7a;--up:#6fe0b4;--down:#ffbe6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0d0408;color:var(--ink);font:16px/1.4 ui-rounded,-apple-system,system-ui,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,-apple-system,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0;text-align:left}
 :focus-visible{outline:2px solid var(--peach);outline-offset:2px}
-#app{max-width:440px;height:100dvh;margin:auto;position:relative;overflow:hidden;overflow:clip;background:radial-gradient(120% 45% at 85% 0,#7d1c2e 0,transparent 70%),var(--bg);display:flex;flex-direction:column}
+@media(min-width:441px){html,body{background:#0d0408}}
+#app{max-width:440px;height:var(--full,100dvh);margin:auto;position:relative;overflow:hidden;overflow:clip;background:radial-gradient(120% 45% at 85% 0,#7d1c2e 0,transparent 70%),var(--bg);display:flex;flex-direction:column}
 header{flex:none;position:relative;z-index:4;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 20px 8px 12px}
 #title{flex:1;min-width:0}#title h1{margin:0}#side{flex:none}
 #burger{flex:none;width:44px;height:44px;border-radius:14px;position:relative}
@@ -85,6 +86,10 @@ input,select{width:100%;min-height:52px;border-radius:16px;border:1px solid var(
 <div id="shade"></div><nav id="nav" aria-label="Main"></nav>
 <div id="sheet"><div id="body" role="dialog" aria-modal="true"></div></div><div id="gate"></div></div>
 <script>
+// iPhone Home Screen apps can report a window that is short by the status bar, leaving a strip at the bottom. Use the real screen height there.
+function fit(){const a=screen.width,b=screen.height,full=innerWidth>innerHeight?Math.min(a,b):Math.max(a,b),gap=full-innerHeight;
+ document.documentElement.style.setProperty('--full',navigator.standalone&&gap>0&&gap<100?full+'px':'100dvh')}
+fit();addEventListener('resize',fit);addEventListener('pageshow',fit);
 const $=s=>document.querySelector(s),KEY='orbit-sim-1';
 const C={BTC:['Bitcoin',90000,'#ffc46b',.02],ETH:['Ethereum',3000,'#a9b8ff',.03],SOL:['Solana',140,'#8be8d0',.04],XRP:['XRP',2,'#b9d4e8',.04],ADA:['Cardano',.45,'#8fc0ff',.045],DOGE:['Dogecoin',.15,'#f0dc8c',.055]};
 const IDS=Object.keys(C),PALS=['Mara (sim)','Theo (sim)','Pip (sim)'],R={'1D':.35,'1W':1,'1M':1.8,'1Y':4};
