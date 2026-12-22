@@ -127,25 +127,28 @@ function draw(){if(!S)return;const m=$('#main'),y=m.scrollTop;
  for(const b of document.querySelectorAll('#nav [data-tab]')){const on=b.dataset.tab==tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
  const pl=total()-S.start,w=tab=='Wallet';$('#title').innerHTML=w?`<span class="logo">${mark}<span class="who">Hi, ${esc(S.name||"")}</span></span>`:`<h1>${tab}</h1>`;$('#side').innerHTML=w?`Profit <b class="${cls(pl)}">${usd(pl)}</b>`:'';
  if(tab=='Wallet'){const a=folio(range),d=a[59]-a[0],own=IDS.filter(i=>S.h[i]>1e-9),ok=own.every(i=>ready(i,range));
-  m.innerHTML=`<div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2>${S.cash<.01?'':`<div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>`}${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
+  m.innerHTML=`<div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${online?'':`<div class="dim" id="stale">Not live. ${status()}</div>`}${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2>${S.cash<.01?'':`<div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>`}${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`}
  if(tab=='Market')m.innerHTML=`<p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`;
  if(tab=='Activity')m.innerHTML=`${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`;
  if(tab=='Settings')m.innerHTML=`<div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`;
  m.scrollTop=y;count()}
-const status=()=>{if(!L.at)return'Made-up prices. Live prices could not be loaded here.';const t=new Date(L.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});return online?`Live prices from Coinbase, updated ${t}`:`Offline. Last real prices from ${t}`};
+const status=()=>{if(!L.at)return'Made-up prices. Live prices could not be loaded here.';const t=new Date(L.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});return online?`Live prices from Coinbase, updated ${t}`:`Last real prices from ${t}`};
 const keep=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
-async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const q=await fetch(u,{signal:c.signal,cache:'no-store'});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(t)}}
+async function get(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const q=await fetch(u,{signal:c.signal,cache:'no-store'});if(!q.ok)throw Error(q.status);return await q.json()}finally{clearTimeout(t)}}
 let pulling=false;
-const idle=()=>!pulling&&!$('#sheet').classList.contains('open')&&!document.activeElement?.closest('#main');
+// Redraw with the newest prices, including an open coin page, without losing keyboard focus.
+function keepFocus(el,fn){const a=document.activeElement,k=el.contains(a)&&a.outerHTML.match(/data-[a-z]+="[^"]*"/)?.[0];fn();if(k)el.querySelector(`[${k}]`)?.focus({preventScroll:true})}
+function show(){if(!S||pulling)return;keepFocus($('#main'),draw);const b=$('#body'),i=b.dataset.coin;if(i&&$('#sheet').classList.contains('open'))keepFocus(b,()=>{b.innerHTML=coinPage(i)});avail()}
 function useLive(){if(!S||!L.at)return;const was=total();for(const i of IDS)if(L.p[i])S.p[i]=L.p[i];
  if(!S.live){S.start+=total()-was;S.live=true} // moving from made-up to real prices is not profit
  save()}
 let busy=false;
+const prices=f=>Object.fromEntries(IDS.map((i,k)=>{const v=f(i,k);if(!(v>0&&isFinite(v)))throw Error('bad price');return[i,v]}));
 async function spot(){if(busy||document.hidden)return;busy=true;const first=!L.at;
- try{const q=(await get('https://api.coinbase.com/v2/exchange-rates?currency=USD')).data.rates,n={};
-  for(const i of IDS){const v=1/Number(q[i]);if(!(v>0&&isFinite(v)))throw Error('bad price');n[i]=v}
-  L.p=n;L.at=Date.now();online=true;keep();useLive()}catch(e){online=false}
- busy=false;if(S&&idle())draw();if(online&&first)charts(range)}
+ try{let n;try{const q=(await get('https://api.coinbase.com/v2/exchange-rates?currency=USD')).data.rates;n=prices(i=>1/Number(q[i]))}
+  catch(e){const q=await Promise.all(IDS.map(i=>get(`https://api.exchange.coinbase.com/products/${i}-USD/ticker`)));n=prices((i,k)=>Number(q[k].price))}
+  L.p=n;L.at=Date.now();online=true;keep();useLive()}catch(e){online=false;clearTimeout(spot.t);spot.t=setTimeout(spot,3000)}
+ busy=false;show();if(online&&first)charts(range)}
 const loading={};
 async function charts(r){if(!L.at||loading[r])return;loading[r]=true;const[span,gap,ttl]=SPAN[r];
  for(const i of IDS){const k=i+r;if(L.c[k]&&Date.now()-L.c[k].t<ttl)continue;
@@ -153,16 +156,17 @@ async function charts(r){if(!L.at||loading[r])return;loading[r]=true;const[span,
    for(let a=from;a<now;a+=gap*290){const b=Math.min(now,a+gap*290);rows.push(...await get(`https://api.exchange.coinbase.com/products/${i}-USD/candles?granularity=${gap}&start=${new Date(a*1e3).toISOString()}&end=${new Date(b*1e3).toISOString()}`));await new Promise(f=>setTimeout(f,130))}
    const q=rows.filter(x=>x[0]>=from-gap&&x[4]>0).sort((a,b)=>a[0]-b[0]);if(q.length<10)throw Error('no candles');
    L.c[k]={t:Date.now(),v:Array.from({length:60},(_,n)=>q[Math.round(n/59*(q.length-1))][4])}}catch(e){}}
- loading[r]=false;keep();if(S&&r==range&&idle())draw()}
+ loading[r]=false;keep();if(r==range)show()}
 let last=0,raf=0;
 function count(){const el=$('#bal');if(!el)return;const to=total(),from=last,t0=performance.now();last=to;cancelAnimationFrame(raf);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches||from==to)return;
  const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=usd(from+(to-from)*(1-(1-k)**3));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function enter(chartOnly){const m=$('#main');draw();m.querySelector('.chart')?.classList.add('draw');if(chartOnly)return;m.classList.remove('in');void m.offsetWidth;m.classList.add('in');clearTimeout(enter.t);enter.t=setTimeout(()=>m.classList.remove('in'),650)}
 const buzz=k=>{try{webkit.messageHandlers.haptic.postMessage(k)}catch(e){navigator.vibrate&&navigator.vibrate(k=='success'?20:8)}};
-const open=h=>{$('#body').innerHTML=h;$('#sheet').classList.add('open')},close=()=>$('#sheet').classList.remove('open');
+const open=h=>{$('#body').innerHTML=h;$('#body').dataset.coin='';$('#sheet').classList.add('open')},close=()=>$('#sheet').classList.remove('open');
 const log=(t,i,a)=>{S.tx.unshift({t,i,a,d:Date.now()});S.tx.length=Math.min(S.tx.length,100);save();draw()};
 const done=(t,s)=>{buzz('success');open(`<div class="done"><div class="tick">✓</div><h1>${t}</h1><p class="dim">${s}<br>Simulated. No real funds moved.</p><button class="btn" data-close>Done</button></div>`)};
+const coinPage=i=>`<h1>${C[i][0]}</h1><div class="bal">${usd(S.p[i])}</div><div class="${cls(chg(i,range))}">${pct(chg(i,range))} <span class="dim">${range}</span></div>${chart(series(i,range))}<p class="dim">${status()}</p><p class="dim">You hold ${qty(S.h[i]||0)} ${i}, worth ${usd((S.h[i]||0)*S.p[i])}</p><button class="btn" data-act="Buy" data-pre="${i}">Buy ${i}</button>${S.h[i]>0?`<button class="btn alt" data-act="Swap" data-pre="${i}">Swap ${i}</button>`:''}<button class="btn alt" data-close>Close</button>`;
 const opts=(a,s)=>a.map(i=>`<option value="${i}" ${i==s?'selected':''}>${C[i]?C[i][0]+' ('+i+')':i=='USD'?'Cash':i}</option>`).join('');
 const have=i=>i=='USD'?S.cash:S.h[i]||0,price=i=>i=='USD'?1:S.p[i];
 function add(i,n){if(i=='USD')S.cash=Math.max(0,S.cash+n);else{const v=(S.h[i]||0)+n;S.h[i]=v<1e-9?0:v}}
@@ -186,7 +190,7 @@ document.addEventListener('click',e=>{if(e.target.id=='sheet')return close();if(
  if('menu'in d)return menu(!$('#app').classList.contains('menu'));if('reload'in d){menu(false);refresh()}
  if(d.tab){menu(false);tab=d.tab;$('#main').scrollTop=0;enter()}if(d.range){range=d.range;enter(1);charts(range)}if('close'in d)close();if(d.mode)gate(d.mode);;
  if('max'in d){const f=$('#f');f.amt.value=(Math.floor(have(f.from.value)*price(f.from.value)*100)/100).toFixed(2)}
- if(d.coin){const i=d.coin;open(`<h1>${C[i][0]}</h1><div class="bal">${usd(S.p[i])}</div><div class="${cls(chg(i,range))}">${pct(chg(i,range))} <span class="dim">${range}</span></div>${chart(series(i,range))}<p class="dim">${status()}</p><p class="dim">You hold ${qty(S.h[i]||0)} ${i}, worth ${usd((S.h[i]||0)*S.p[i])}</p><button class="btn" data-act="Buy" data-pre="${i}">Buy ${i}</button>${S.h[i]>0?`<button class="btn alt" data-act="Swap" data-pre="${i}">Swap ${i}</button>`:''}<button class="btn alt" data-close>Close</button>`)}
+ if(d.coin){open(coinPage(d.coin));$('#body').dataset.coin=d.coin}
  if(d.act=='Logout'){S.in=false;save();gate('Log in')}else if(d.act=='Reset')open('<h1>Start over?</h1><p class="dim">This clears your play money, coins and activity.</p><button class="btn" data-wipe>Clear and start over</button><button class="btn alt" data-close>Keep my wallet</button>');else if(d.act)form(d.act,d.pre);
  if('wipe'in d){localStorage.removeItem(KEY);S=null;tab='Wallet';for(const k in cache)delete cache[k];close();gate()}});
 document.addEventListener('change',e=>{if(e.target.id=='from')avail()});
@@ -210,7 +214,7 @@ m.addEventListener('touchstart',e=>{y=0;y0=!refreshing&&e.touches.length==1&&m.s
 m.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;if(d<=0&&!y||e.touches.length>1){y0=null;pulling=false;if(y)slide(0,true);y=0;return}
  if(e.cancelable)e.preventDefault();y=130*(1-Math.exp(-Math.max(0,d)/170));p.classList.add('drag');$('#pullt').textContent=y>=TRIP?'Let go to reload':'Pull to reload';slide(y)},{passive:false});
 const end=ok=>{pulling=false;if(y0===null)return;y0=null;if(ok&&y>=TRIP){buzz('tap');refresh()}else if(y)slide(0,true);y=0};m.addEventListener('touchend',()=>end(true));m.addEventListener('touchcancel',()=>end(false))}
-setInterval(()=>{if(!S||document.hidden||L.at)return;IDS.forEach(i=>{const b=C[i][1];S.p[i]=Math.max(b*.2,S.p[i]*(1+(Math.random()-.5)*C[i][3]*.12+(b-S.p[i])/b*.002))});save();if(idle())draw()},2500);
+setInterval(()=>{if(!S||document.hidden||L.at)return;IDS.forEach(i=>{const b=C[i][1];S.p[i]=Math.max(b*.2,S.p[i]*(1+(Math.random()-.5)*C[i][3]*.12+(b-S.p[i])/b*.002))});save();show()},2500);
 setInterval(spot,15000);setInterval(()=>{if(online&&!document.hidden)charts(range)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)spot()});
 useLive();const first=spot();charts(range);
