@@ -77,6 +77,15 @@ input,select{width:100%;min-height:52px;border-radius:16px;border:1px solid var(
 .done{text-align:center;padding:16px 0}.tick{width:78px;height:78px;border-radius:28px;background:var(--up);color:#190911;font-size:40px;display:grid;place-items:center;margin:0 auto 14px;animation:pop .4s}
 @keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.12)}}
 #gate{position:absolute;inset:0;z-index:7;background:radial-gradient(90% 50% at 50% 25%,#8a1f33,transparent),var(--bg);display:flex;flex-direction:column;justify-content:center;padding:70px 26px 30px;transition:.4s}
+#lock{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 12px) 24px calc(env(safe-area-inset-bottom) + 12px);background:radial-gradient(90% 50% at 50% 25%,#7d1c2e,transparent),var(--bg)}
+#lock.off{opacity:0;visibility:hidden;transform:scale(1.06);transition:opacity .35s,transform .35s,visibility .35s}
+#lock h1{margin:14px 0 4px}#lock .msg{min-height:42px;max-width:290px;margin:0}#lock .msg.bad{color:var(--down)}
+.dots{display:flex;gap:18px;margin:10px 0 clamp(14px,3.5vh,30px)}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--peach);transition:background .15s,transform .15s}.dots i.on{background:var(--peach);transform:scale(1.15)}
+.dots.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.keys{--k:clamp(50px,9.6vh,78px);display:grid;grid-template-columns:repeat(3,var(--k));gap:clamp(8px,1.8vh,16px) 24px}
+.keys button{width:var(--k);height:var(--k);border-radius:50%;background:var(--card);font-size:28px;font-weight:700;text-align:center}.keys button:active{background:#6b2b3c;transform:scale(.94)}.keys button.txt{background:none;font-size:16px;color:var(--dim)}.keys button:disabled{opacity:.35}.keys svg{width:34px;height:34px;display:block;margin:auto}
+.keys svg,.faceic{fill:none;stroke:var(--peach);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.faceic{width:64px;height:64px}
+#lock .link{min-height:44px;margin-top:clamp(6px,2vh,18px);padding:0 16px;color:var(--dim);font-weight:700;font-size:15px}#lock .btn{max-width:320px}
 #gate.off{opacity:0;transform:scale(1.08);visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><div id="app">
@@ -84,7 +93,7 @@ input,select{width:100%;min-height:52px;border-radius:16px;border:1px solid var(
 <header><button id="burger" data-menu aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button><div id="title"></div><div id="side" class="dim"></div></header>
 <div id="view"><div id="pull"><div class="orb" aria-hidden="true"><i class="ring"></i><i class="planet"></i><i class="ring front"></i><i class="mx"><i class="moon"></i></i></div><span class="dim" id="pullt" role="status"></span></div><main id="main"></main></div>
 <div id="shade"></div><nav id="nav" aria-label="Main"></nav>
-<div id="sheet"><div id="body" role="dialog" aria-modal="true"></div></div><div id="gate"></div></div>
+<div id="sheet"><div id="body" role="dialog" aria-modal="true"></div></div><div id="gate"></div><div id="lock" class="off" role="dialog" aria-label="Passcode"></div></div>
 <script>
 // iPhone Home Screen apps can report a window that is short by the status bar, leaving a strip at the bottom. Use the real screen height there.
 function fit(){const a=screen.width,b=screen.height,full=innerWidth>innerHeight?Math.min(a,b):Math.max(a,b),gap=full-innerHeight;
@@ -156,7 +165,7 @@ function draw(){if(!S)return;const m=$('#main');
   paint(m,`<div class="dim">Balance</div><div class="bal" id="bal">${usd(a[59])}</div><div class="${cls(ok?d:null)}">${pct(ok?d/(a[0]||1)*100:null)} <span class="dim">${range}</span></div>${online?'':`<div class="dim" id="stale">Not live. ${status()}</div>`}${chart(a)}${seg()}<div class="acts">${[['Buy','+'],['Swap','⇄'],['Send','↑'],['Receive','↓']].map(x=>`<button data-act="${x[0]}"><b>${x[1]}</b>${x[0]}</button>`).join('')}</div><h2>Your coins</h2>${S.cash<.01?'':`<div class="row">${icon('USD')}<span><b>Cash</b><small>Ready to spend</small></span><span class="r"><b>${usd(S.cash)}</b></span></div>`}${own.map(i=>coinRow(i,1)).join('')||'<p class="dim">No coins yet. Tap Buy to make your first practice trade.</p>'}`)}
  if(tab=='Market')paint(m,`<p class="dim">${status()}</p>${seg()}${IDS.map(i=>coinRow(i)).join('')}`);
  if(tab=='Activity')paint(m,`${S.tx.map(txRow).join('')||'<p class="dim">Your simulated trades and transfers will show up here.</p>'}`);
- if(tab=='Settings')paint(m,`<div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`);
+ if(tab=='Settings')paint(m,`<div class="row" style="margin-bottom:14px"><span class="ic" style="background:var(--peach)">${esc([...S.name||"?"][0].toUpperCase())}</span><span><b>${esc(S.name||"")}</b><small>Local profile on this device</small></span></div><p class="dim">Orbit is a practice wallet. It has no blockchain connection and never asks for a recovery phrase. Your wallet is stored on this device.</p><p class="dim">${status()}</p><button class="btn alt" data-act="Passcode">Change passcode</button>${faceOK||P?.face?`<button class="btn alt" data-act="Face">Turn ${P?.face?'off':'on'} ${FACE}</button>`:''}<button class="btn alt" data-act="Logout">Log out</button><button class="btn alt" data-act="Reset">Start over with a new balance</button>`);
  count()}
 const status=()=>{if(!L.at)return'Made-up prices. Live prices could not be loaded here.';const t=new Date(L.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});return online?`Live prices from Coinbase, updated ${new Date(L.at).toLocaleTimeString()}`:`Last real prices from ${t}`};
 const keep=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
@@ -226,22 +235,68 @@ function submit(f){const k=f.dataset.k,a=f.from.value,v=Number(f.amt.value.repla
  const b=f.to.value;if(a==b)return er('Pick two different assets.');
  add(a,-n);add(b,v/price(b));log(a=='USD'?'Bought '+b:b=='USD'?'Sold '+a:`${a} to ${b}`,b=='USD'?a:b,'+'+lab(b));done('Trade complete','You got '+lab(b)+'.')}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Passcode. Asked on every open and whenever the app comes back from the background. It is a screen lock: the wallet itself is not encrypted.
+const PK='orbit-lock-1',LEN=4;let P=null,lk='',code='',pick='',turn=0,checking=false;
+try{P=JSON.parse(localStorage.getItem(PK))}catch(e){}
+const putP=()=>{try{P?localStorage.setItem(PK,JSON.stringify(P)):localStorage.removeItem(PK)}catch(e){}};
+// Only a salted hash is stored, never the passcode. (Browsers have no crypto.subtle on plain http, so there it is stored as typed.)
+async function scramble(c,salt){if(!crypto.subtle)return salt+c;const t=new TextEncoder(),k=await crypto.subtle.importKey('raw',t.encode(c),'PBKDF2',false,['deriveBits']);
+ return[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:t.encode(salt),iterations:2e5},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+// Face ID through the browser's passkey support. The phone does the checking; Orbit only hears yes or no and never sees a face.
+const FACE=/iPhone|iPad/.test(navigator.userAgent)?'Face ID':'Face or fingerprint',faceIcon=c=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M8.5 9v1.5M15.5 9v1.5M12 9v3.5h-1M9 15.5c1.8 1.4 4.2 1.4 6 0"/></svg>`;
+let faceOK=false,away=false;window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.().then(v=>{faceOK=v;show()}).catch(()=>{});
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function face(auto){if(!P?.face||lk!='enter'||face.on)return;const c=face.on=new AbortController(),my=turn;
+ try{const q=await navigator.credentials.get({signal:c.signal,publicKey:{challenge:rnd(32),timeout:60000,userVerification:'required',allowCredentials:[{type:'public-key',id:Uint8Array.from(atob(P.face),x=>x.charCodeAt(0)),transports:['internal']}]}});
+  if(!(new Uint8Array(q.response.authenticatorData)[32]&4))throw Error('not verified'); // the phone must say it checked the person
+  if(my==turn&&!document.hidden){P.n=0;P.until=0;putP();buzz('success');unlock()}}
+ catch(e){if(!auto&&my==turn)say2(`${FACE} did not work. Type your passcode.`,1)}finally{if(face.on==c)face.on=null}}
+async function faceOn(){try{const q=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Orbit'},user:{id:rnd(16),name:'Orbit practice wallet',displayName:'Orbit practice wallet'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+ if(!P)return false;P.face=btoa(String.fromCharCode(...new Uint8Array(q.rawId)));putP();return true}catch(e){return false}}
+const LOCK={enter:['Enter passcode',''],old:['Enter current passcode',''],new:['Choose a passcode','Pick 4 numbers. You will type them each time you open Orbit.'],again:['Type it again','Just to make sure it is right.']};
+const behind=on=>document.querySelectorAll('header,#view,#nav,#sheet').forEach(x=>x.inert=on);
+const say2=(t,b)=>{const m=$('#lock .msg');m.textContent=t;m.classList.toggle('bad',!!b)};
+const dots=()=>document.querySelectorAll('.dots i').forEach((x,k)=>x.classList.toggle('on',k<code.length));
+function lock(m,note){face.on?.abort();face.on=null;lk=m;code='';turn++;checking=false;behind(true);const l=$('#lock'),big=mark.replace('width="30" height="30"','width="52" height="52"');l.classList.remove('off');
+ if(m=='forgot'){l.innerHTML=`${big}<h1>Forgot your passcode?</h1><p class="dim" style="max-width:300px">It can't be looked up. To get back in you have to erase this wallet: your play money, coins and activity. Then you start fresh with a new passcode.</p><button class="btn" data-erase>Erase and start over</button><button class="btn alt" data-keep>Keep trying</button>`;return}
+ if(m=='face'){l.innerHTML=`${faceIcon('faceic')}<h1>Use ${FACE} too?</h1><p class="dim msg" role="status">Open Orbit with a look. Your passcode still works any time.</p><button class="btn" data-faceyes>Turn on ${FACE}</button><button class="btn alt" data-faceno>Not now</button>`;return}
+ l.innerHTML=`${big}<h1>${LOCK[m][0]}</h1><p class="dim msg" role="status"></p><div class="dots" aria-hidden="true">${'<i></i>'.repeat(LEN)}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-key="${n}">${n}</button>`).join('')}${m=='enter'&&P?.face?`<button data-face class="txt" aria-label="Use ${FACE}">${faceIcon('')}</button>`:'<span></span>'}<button data-key="0">0</button><button data-key="del" class="txt">Delete</button></div>${m=='enter'?'<button class="link" data-forgot>Forgot passcode?</button>':P?'<button class="link" data-cancel>Cancel</button>':''}`;
+ say2(note||LOCK[m][1],note);cool()}
+function unlock(quiet){face.on?.abort();face.on=null;lk='';code=pick='';turn++;behind(false);$('#lock').classList.add('off');if(!quiet){last=0;enter()}}
+// Five wrong tries, then a wait that doubles each time, up to 5 minutes.
+function cool(){clearTimeout(cool.t);if(lk!='enter'&&lk!='old')return false;const left=Math.ceil(((P?.until||0)-Date.now())/1000),wait=left>0;$('#lock').querySelectorAll('[data-key]').forEach(b=>b.disabled=wait);
+ if(wait){say2(`Too many tries. Wait ${left} second${left==1?'':'s'}.`,1);cool.t=setTimeout(cool,500)}else if(/^Too many/.test($('#lock .msg').textContent))say2('');return wait}
+function wrong(t){code='';dots();say2(t,1);const d=$('.dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}
+async function key(k){if(!lk||lk=='forgot'||lk=='face'||checking||cool())return;if(k=='del'){code=code.slice(0,-1);return dots()}if(code.length>=LEN)return;code+=k;dots();if(code.length<LEN)return;
+ const c=code,my=turn;checking=true;await new Promise(f=>setTimeout(f,120)); // let the last dot fill in
+ if(my!=turn)return;
+ if(lk=='new'){pick=c;return lock('again')}
+ if(lk=='again'){if(c!=pick)return lock('new','Those did not match. Try again.');const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16)).join('-'),hash=await scramble(c,salt);if(my!=turn)return;const had=!!P;P={salt,hash,n:0,until:0,face:P?.face};putP();buzz('success');if(!had&&faceOK)return lock('face');unlock(had);if(had)open('<h1>Passcode changed</h1><p class="dim">Use the new one next time you open Orbit.</p><button class="btn" data-close>Done</button>');return}
+ const ok=await scramble(c,P.salt)==P.hash;if(my!=turn)return;checking=false;
+ if(ok){P.n=0;P.until=0;putP();if(lk=='old')return lock('new');buzz('success');return unlock()}
+ P.n++;if(P.n>=5)P.until=Date.now()+Math.min(300,30*2**(P.n-5))*1000;putP();wrong('Wrong passcode. Try again.');cool()}
 let mode='Register';
 function gate(m){mode=m||(S?'Log in':'Register');const g=$('#gate'),nm=$('#nm')?.value??S?.name??'';g.classList.remove('off');
- g.innerHTML=`${mark.replace('width="30" height="30"','width="72" height="72"')}<h1 style="margin:16px 0 6px;font-size:32px;line-height:1.15">${mode=='Log in'?'Welcome back':'Create your profile'}</h1><p class="dim" style="margin:0 0 18px">Any name works. No password or email needed, and it stays on this device.</p><div class="seg">${['Register','Log in'].map(x=>`<button data-mode="${x}" class="${x==mode?'on':''}">${x}</button>`).join('')}</div><form id="s"><label for="nm">Name</label><input id="nm" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Your name" value="${esc(nm)}">${S?`<p class="dim">Your saved balance: <b>${usd(total())}</b></p>`:mode=='Register'?'<label for="st">Starting play money</label><input id="st" inputmode="decimal" value="10,000">':'<p class="dim">No wallet saved here yet, so you will start with $10,000 in play money.</p>'}<div class="err" id="serr" role="alert"></div><button class="btn">${mode=='Log in'?'Log in':'Register'}</button></form>`}
+ g.innerHTML=`${mark.replace('width="30" height="30"','width="72" height="72"')}<h1 style="margin:16px 0 6px;font-size:32px;line-height:1.15">${mode=='Log in'?'Welcome back':'Create your profile'}</h1><p class="dim" style="margin:0 0 18px">Any name works. No password or email needed, and it stays on this device.</p><div class="seg">${['Register','Log in'].map(x=>`<button data-mode="${x}" class="${x==mode?'on':''}">${x}</button>`).join('')}</div><form id="s"><label for="nm">Name</label><input id="nm" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Your name" value="${esc(nm)}">${S&&P?'':S?`<p class="dim">Your saved balance: <b>${usd(total())}</b></p>`:mode=='Register'?'<label for="st">Starting play money</label><input id="st" inputmode="decimal" value="10,000">':'<p class="dim">No wallet saved here yet, so you will start with $10,000 in play money.</p>'}<div class="err" id="serr" role="alert"></div><button class="btn">${mode=='Log in'?'Log in':'Register'}</button></form>`}
 document.addEventListener('click',e=>{if(e.target.id=='sheet')return close();if(e.target.id=='shade')return menu(false);const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!b.matches('form .btn:not([type=button])'))buzz('tap');
  if('menu'in d)return menu(!$('#app').classList.contains('menu'));if('reload'in d){menu(false);refresh()}
  if(d.tab){menu(false);tab=d.tab;$('#main').scrollTop=0;enter();charts(range)}if(d.range){range=d.range;enter(1);charts(range)}if('close'in d)close();if(d.mode)gate(d.mode);;
  if('max'in d){const f=$('#f');f.amt.value=(Math.floor(have(f.from.value)*price(f.from.value)*100)/100).toFixed(2)}
  if(d.coin){open(coinPage(d.coin));$('#body').dataset.coin=d.coin;charts(range)}
- if(d.act=='Logout'){S.in=false;save();gate('Log in')}else if(d.act=='Reset')open('<h1>Start over?</h1><p class="dim">This clears your play money, coins and activity.</p><button class="btn" data-wipe>Clear and start over</button><button class="btn alt" data-close>Keep my wallet</button>');else if(d.act)form(d.act,d.pre);
- if('wipe'in d){localStorage.removeItem(KEY);S=null;tab='Wallet';for(const k in cache)delete cache[k];close();gate()}});
+ if('key'in d)return key(d.key);if('face'in d)return face();if('faceno'in d)return unlock();
+ if('faceyes'in d){const my=turn;b.disabled=true;return faceOn().then(v=>{if(my!=turn)return;if(v){buzz('success');unlock()}else{b.disabled=false;say2(`${FACE} was not turned on. Try again, or do it later in Settings.`,1)}})}
+ if(d.act=='Face'){if(P?.face){delete P.face;putP();return draw()}return faceOn().then(v=>{draw();if(!lk)open(v?`<h1>${FACE} is on</h1><p class="dim">Orbit will check it each time you open the app. Your passcode still works too.</p><button class="btn" data-close>Done</button>`:`<h1>${FACE} was not turned on</h1><p class="dim">Your passcode still works. You can try again any time.</p><button class="btn" data-close>Okay</button>`)})}
+ if('forgot'in d)return lock('forgot');if('keep'in d)return lock('enter');if('cancel'in d)return unlock(1);if('erase'in d)return wipe();
+ if(d.act=='Passcode')lock('old');else if(d.act=='Logout'){S.in=false;save();gate('Log in')}else if(d.act=='Reset')open('<h1>Start over?</h1><p class="dim">This clears your play money, coins, activity and passcode.</p><button class="btn" data-wipe>Clear and start over</button><button class="btn alt" data-close>Keep my wallet</button>');else if(d.act)form(d.act,d.pre);
+ if('wipe'in d)wipe()});
+function wipe(){localStorage.removeItem(KEY);S=null;P=null;putP();tab='Wallet';for(const k in cache)delete cache[k];close();gate();unlock(1)}
 document.addEventListener('change',e=>{if(e.target.id=='from')avail()});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){if($('#app').classList.contains('menu')){menu(false);$('#burger').focus()}else close()}});
+document.addEventListener('keydown',e=>{if(lk){if(/^\d$/.test(e.key))key(e.key);else if(e.key=='Backspace')key('del');return}
+ if(e.key=='Escape'){if($('#app').classList.contains('menu')){menu(false);$('#burger').focus()}else close()}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='f')return submit(e.target);
  const name=$('#nm').value.trim(),er=t=>$('#serr').textContent=t;if(!name)return er('Type a name to continue.');
  if(!S){const n=$('#st')?Number($('#st').value.replace(/[$,\s]/g,'')):10000;if(!(n>0)||n>1e9)return er('Enter an amount above zero, up to $1 billion.');S=fresh(n)}
- S.name=name;S.in=true;save();last=0;tab='Wallet';document.activeElement?.blur();enter();$('#gate').classList.add('off');buzz('success');charts(range)});
+ S.name=name;S.in=true;save();last=0;tab='Wallet';document.activeElement?.blur();draw();lock(P?'enter':'new');$('#gate').classList.add('off');buzz('success');charts(range)});
 {const b=$('#body');let y0=null,dy=0;
 b.addEventListener('touchstart',e=>{y0=b.scrollTop<=0&&!e.target.closest('input,select')?e.touches[0].clientY:null;dy=0},{passive:true});
 b.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>6){if(e.cancelable)e.preventDefault();b.style.transition='none';b.style.transform=`translateY(${dy}px)`}},{passive:false});
@@ -259,10 +314,10 @@ m.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clie
 const end=ok=>{pulling=false;if(y0===null)return;y0=null;if(ok&&y>=TRIP){buzz('tap');refresh()}else if(y)slide(0,true);y=0};m.addEventListener('touchend',()=>end(true));m.addEventListener('touchcancel',()=>end(false))}
 setInterval(()=>{if(!S||document.hidden||L.at)return;IDS.forEach(i=>{const b=C[i][1];S.p[i]=Math.max(b*.2,S.p[i]*(1+(Math.random()-.5)*C[i][3]*.12+(b-S.p[i])/b*.002))});save();show()},2500);
 setInterval(spot,15000);setInterval(()=>{if(online&&!document.hidden)charts(range)},60000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hang();keep()}else{spot();connect()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){away=!face.on;if(S&&S.in&&P&&lk!='enter'){menu(false);lock('enter')}hang();keep()}else{spot();connect();if(away){away=false;setTimeout(()=>face(true),300)}}});
 useLive();const first=spot();connect();charts(range);
-if(S&&S.in&&S.name){$('#gate').classList.add('off');draw()}else{gate();draw()}
+if(S&&S.in&&S.name){$('#gate').classList.add('off');draw();lock(P?'enter':'new')}else{gate();draw()}
 // Loading screen: at least 1.8s so the animation reads, at most 3.5s if prices are slow.
-Promise.all([Promise.race([first,wait(3500)]),wait(1800)]).then(()=>{last=0;if(S)enter();$('#load').classList.add('off')});
+Promise.all([Promise.race([first,wait(3500)]),wait(1800)]).then(()=>{last=0;if(S&&!lk)enter();$('#load').classList.add('off');face(true)});
 addEventListener('pagehide',()=>S&&save());
 </script></body></html>
