@@ -18,6 +18,7 @@ const pkg = require('./package.json');
   });
   const loc = path.join(out, 'locales');
   for (const f of fs.readdirSync(loc)) if (f !== 'en-US.pak') fs.rmSync(path.join(loc, f));
+  fs.rmSync(path.join(out, 'dxcompiler.dll'), { force: true }); // only WebGPU needs it; keeps the installer under GitHub's 100 MiB file limit
   execFileSync('makensis', ['-V2', `-DSRC=${out}`, `-DVERSION=${pkg.version}`, `-DOUT=${path.join(dist, 'Orbit-Setup.exe')}`, path.join(here, 'installer.nsi')], { stdio: 'inherit' });
   console.log('Built dist/Orbit-Setup.exe', (fs.statSync(path.join(dist, 'Orbit-Setup.exe')).size / 1e6).toFixed(1) + ' MB');
 })().catch((e) => { console.error(e); process.exit(1); });
