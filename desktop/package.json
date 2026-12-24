@@ -1,0 +1,17 @@
+{
+  "name": "orbit-simulator",
+  "productName": "Orbit",
+  "version": "1.0.0",
+  "description": "Orbit, a practice crypto wallet with play money",
+  "author": "Orbit",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  }
+}
